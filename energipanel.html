@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Energipanel hemma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lugn väggpanel för hemmet, läsbar på tre meters håll, kvällsmörk.
+   IDEA: husets elcentral sedd uppifrån – sol, nät, batteri och bil kopplade till huset.
+   PICTURE: stort flödesschema där strömmen rör sig i ledningarna åt rätt håll.
+   COLOUR and TYPE: djup skiffergrund, sol gul, batteri mint, nät blå, bil lila; Barlow.
+   LAYOUT: liggande iPad: flöde vänster, batteri och elpris höger, dagssiffror och 24 h-graf under. */
+:root{color-scheme:dark;--bg:#0e1316;--card:#161d21;--line:#243037;--ink:#eef3f1;--mute:#8b9a9f;
+--sun:#f6c445;--bat:#55d6a6;--grid:#6aa8ff;--car:#b69cff;--house:#eef3f1;--bad:#ff8a6b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:12px max(2vw,12px) 16px;display:grid;gap:10px}
+.top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.clock{font:600 44px/1 "Barlow Semi Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.date{color:var(--mute);font-size:17px}
+.wx{margin-left:auto;text-align:right}
+.wx b{font:600 28px/1 "Barlow Semi Condensed",sans-serif}
+.wx div{color:var(--mute);font-size:14px}
+.status{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mute)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.dot.ok{background:var(--bat)}.dot.warn{background:var(--sun)}.dot.err{background:var(--bad)}
+.head{font:600 clamp(22px,2.6vw,30px)/1.2 "Barlow Semi Condensed",sans-serif;text-wrap:balance;margin:0}
+.head .s{color:var(--sun)}.head .b{color:var(--bat)}.head .g{color:var(--grid)}
+.sub{color:var(--mute);font-size:15px;margin-top:4px}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px}
+.card h2{font:600 14px/1.2 Barlow,sans-serif;color:var(--mute);margin:0 0 8px}
+.flow{padding:6px}
+.flow{display:flex}.flow svg{display:block;width:100%;flex:1;min-height:300px}
+.side{display:grid;gap:12px;align-content:start}
+.big{font:600 clamp(38px,4.4vw,52px)/1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.big small{font-size:.4em;color:var(--mute);margin-left:4px}
+.meter{height:12px;border-radius:7px;background:#0b1013;overflow:hidden;margin:8px 0 6px}
+.meter i{display:block;height:100%;background:var(--bat);border-radius:7px;transition:width .8s}
+.rows{display:grid;gap:3px;font-size:15px}
+.rows div{display:flex;justify-content:space-between;gap:10px}
+.rows span:first-child{color:var(--mute)}
+.rows span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-size:13px;padding:3px 10px;border-radius:99px;background:#22303a;color:var(--ink);white-space:nowrap}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hreload{width:50px;height:50px;flex:none;border-radius:99px;border:1px solid #2a3338;background:#13181a;color:#cfd6d3;font:600 22px/1 Inter,sans-serif;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.hreload:active{background:#1d2427}
+.slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.slots .pill.lo{background:#173a2e;color:#9ff0cf}.slots .pill.hi{background:#43231b;color:#ffc2b0}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mid.txt{font-size:22px;white-space:normal;line-height:1.15}
+.mid{font:600 30px/1.05 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mid small{font-size:.5em;color:var(--mute);margin-left:3px}
+.lunch .lrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.lunch .dish{font:600 20px/1.25 "Barlow Semi Condensed",sans-serif}
+.lunch .veg{color:var(--mute);font-size:15px;margin-top:2px}
+@media(max-width:600px){.lunch .lrow{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;gap:6px;background:#0b1013;border:1px solid var(--line);border-radius:14px;padding:4px}
+.tabs a{color:var(--mute);text-decoration:none;font:600 17px/1 Barlow,sans-serif;padding:12px 18px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+.tabs a.on{background:#22303a;color:var(--ink)}
+.rtop{flex-wrap:wrap;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .pill{font-size:14px;padding:6px 12px}
+.pill.good{background:#173a2e;color:#9ff0cf}.pill.warn{background:#43231b;color:#ffc2b0}
+.rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+.room{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.room.haslight{border-color:#3a3420}
+.rhead{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;padding:14px 16px;cursor:pointer;min-height:76px}
+.rhead:focus-visible{outline:2px solid var(--grid);outline-offset:-2px;border-radius:16px}
+.rn{font:600 21px/1.15 "Barlow Semi Condensed",Barlow,sans-serif;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt{font:500 24px/1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);text-align:right;align-self:center;grid-row:span 2}
+.rmeta{display:flex;gap:10px;font-size:14px;color:var(--mute);align-items:center}
+.lit{display:inline-flex;align-items:center;gap:6px}
+.lit::before{content:"";width:8px;height:8px;border-radius:50%;background:#3a464d}
+.lit.on{color:#ffe08a}.lit.on::before{background:#f6c445;box-shadow:0 0 8px #f6c44599}
+.rbody{border-top:1px solid var(--line);padding:4px 16px 10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:10px 0;border-bottom:1px solid #1d272c}
+.row:last-child{border-bottom:0}
+.ln{font-size:16px;color:var(--ink)}
+.row.lamp:not(.on) .ln{color:var(--mute)}
+.stepper{display:flex;align-items:center;gap:10px}.stepper b{font:600 20px "Barlow Semi Condensed",sans-serif;min-width:52px;text-align:center}
+.btn{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#0f171b;color:var(--ink);font:500 22px Barlow,sans-serif;cursor:pointer}
+.sw{position:relative;width:52px;height:30px;display:inline-block;cursor:pointer}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.sw i{position:absolute;inset:0;border-radius:99px;background:#2a353b;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#cfd8dc;transition:transform .2s}
+.sw input:checked+i{background:#c99a1e}.sw input:checked+i::after{transform:translateX(22px);background:#fff8e0}
+.sw input:focus-visible+i{outline:2px solid var(--grid);outline-offset:2px}
+.dimrow{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+.dim{flex:1;-webkit-appearance:none;appearance:none;height:28px;background:transparent;margin:0}
+.dim::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#f6c445 var(--p),#2a353b var(--p))}
+.dim::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#f6c445 var(--p),#2a353b var(--p))}
+.dim::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff8e0;margin-top:-10px;box-shadow:0 1px 4px #0008}
+.dim::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff8e0;border:0}
+.row.lamp:not(.on) .dim{opacity:.45}
+.pct{font-size:13px;color:var(--mute);min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:900px){.rooms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.rooms{grid-template-columns:minmax(0,1fr)}.tabs{order:3;width:100%}}
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.fig{position:relative;height:104px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.stale{opacity:.55}
+.note{font-size:13px;color:var(--mute)}
+.banner{display:none;background:#2b2216;border:1px solid #5a4422;color:#ffe2a8;border-radius:14px;padding:10px 14px;font-size:15px}
+.banner.on{display:block}
+@keyframes run{to{stroke-dashoffset:-28}}
+.wire{fill:none;stroke-width:5;stroke-linecap:round;opacity:.22}
+.wire.on{opacity:1;stroke-dasharray:2 12;animation:run var(--sp,1.2s) linear infinite}
+.wire.rev{animation-direction:reverse}
+@media (prefers-reduced-motion:reduce){.wire.on{animation:none;stroke-dasharray:none}}
+@media(max-width:760px){.main,.charts{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.clock{font-size:34px}.tiles{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- utseende som förebilden: mörk grafit, versala rubriker, siffror i mono ---- */
+:root{--bg:#0b0f10;--card:#13181a;--line:#22292c;--ink:#eef2f0;--mute:#8a979a;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+body{font-family:Inter,system-ui,sans-serif}
+.card{border-radius:14px;padding:16px 18px;background:linear-gradient(180deg,#151b1d,#121718)}
+.card h2,.room .rn{font:700 13.5px/1.2 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--ink);margin:0 0 10px}
+.head{font:700 clamp(22px,2.6vw,30px)/1.2 Inter,sans-serif;letter-spacing:-.01em}
+.sub{font-size:14px}
+.clock{font:600 42px/1 var(--mono);letter-spacing:-.02em}
+.big,.mid,.room .rt,.rows span:last-child,.stepper b,.gv b,.pct,.wx b,.slots .pill{font-family:var(--mono);font-weight:500}
+.big{font-size:clamp(34px,4vw,46px);letter-spacing:-.02em}
+.big small,.mid small{font-family:Inter,sans-serif;font-weight:500}
+.mid{font-size:28px}
+.rows{gap:6px;font-size:14px}
+.rows div{padding:2px 0}
+.meter{height:10px;background:#1d2427}
+.meter i{background:linear-gradient(90deg,#3fcf8e,#7ee2a8)}
+.pill{background:#1f2629;color:var(--ink);font:600 12.5px/1 Inter,sans-serif;padding:6px 10px;border-radius:99px}
+.pill.good{background:#173528;color:#7ee2a8}.pill.amber{background:#3a2f12;color:#f2c85b}.pill.info{background:#162a3d;color:#8cc1ff}.pill.warn{background:#3d1f19;color:#ffb39e}
+.tabs{background:#13181a;border-radius:99px;padding:4px}
+.tabs a{font:600 15px/1 Inter,sans-serif;padding:11px 20px;border-radius:99px}
+.tabs a.on{background:#f2f4f3;color:#111}
+.flow{background:radial-gradient(120% 90% at 50% 0%,#18242a 0%,#101517 70%)}
+.flow svg text{font-family:Inter,sans-serif}
+.flow svg text.lbl{letter-spacing:.1em;font-weight:600}
+#t-sun,#t-grid,#t-house,#t-bat,#t-soc,#t-car{font-family:"JetBrains Mono",monospace;font-weight:500}
+.pricewrap{display:flex;align-items:center;gap:16px}
+.gauge{position:relative;width:118px;height:118px;flex:none}
+.gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+.g0,.g1{fill:none;stroke-width:9}.g0{stroke:#1f272a}.g1{stroke-linecap:round;transition:stroke-dasharray .8s}
+.gv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gv b{font-size:28px;line-height:1}.gv span{font-size:11px;color:var(--mute);margin-top:4px}
+.pnote{font:600 15px Inter,sans-serif;color:var(--ink)}
+.slots .pill{font-size:12.5px}
+.room{border-radius:14px;background:linear-gradient(180deg,#151b1d,#121718)}
+.room .rn{margin:0;font-size:14px}
+.room .rt{font-size:22px}
+.rmeta{font-size:13px}
+.ln{font-size:15px}
+.lamp.on .ln{color:#ffe7a3}
+.sw input:checked+i{background:#e3b23c}
+.note{font-size:12.5px}
+.mid.txt{font-family:Inter,sans-serif;font-weight:600;font-size:20px}
+#hems,#batnow{font-family:Inter,sans-serif}
+
+/* ---- startsidan ---- */
+.hemgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.lunchhero,#c-mid{grid-column:span 2}
+/* Gemensam design för Skollunch och Middagar */
+.meal{display:flex;flex-direction:column}
+.mtoday{margin-top:12px;background:#182124;border:1px solid #243035;border-radius:14px;padding:14px 16px}
+.mtoday .ml{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#9fe6cf}
+.mtoday .md{font:650 22px/1.25 Inter,sans-serif;color:#fff;margin-top:6px;text-wrap:balance}
+.mveg{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:3px}
+.mtoday .mveg{font-size:14px;margin-top:6px}
+.mlist{margin-top:10px;display:flex;flex-direction:column}
+.mrow{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 2px;border-top:1px solid #1f292d}
+.mrow:first-child{border-top:0}.mrow[hidden]{display:none}
+.mrow .d{color:var(--mute);font-size:13px}.mrow .m{color:#e8ece9;font-size:15px;line-height:1.3}
+.wxbig{display:flex;align-items:baseline;gap:12px;margin:4px 0 10px}
+.wxs{font:600 16px Inter,sans-serif;color:var(--ink)}
+#c-home{grid-column:span 1}
+.emini{grid-column:span 2;text-decoration:none;color:inherit;display:block}
+.pxnow{display:flex;align-items:baseline;gap:12px;margin:2px 0 6px;flex-wrap:wrap}.pxnow b{font:500 30px/1.1 var(--mono)}.pxnow span{color:var(--mute);font-size:14px}
+.pxwrap{touch-action:pan-y;user-select:none;-webkit-user-select:none}.pxwrap svg{display:block;overflow:visible}
+.pxwrap text{font:13px Inter,sans-serif;fill:var(--mute)}.pxwrap .day{font-size:15px}
+.esent{font:600 18px/1.35 Inter,sans-serif;margin:2px 0 14px}
+.esent .s{color:var(--sun)}.esent .b{color:var(--bat)}.esent .g{color:var(--grid)}
+.estats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.estats div{background:#0f1416;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.estats span{display:block;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.estats b{font:500 22px/1.2 var(--mono);white-space:nowrap}
+@media(max-width:820px){.hemgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lunchhero,.emini,#c-mid{grid-column:1/-1}}
+@media(max-width:560px){.hemgrid{grid-template-columns:minmax(0,1fr)}.estats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== SELMA-fliken ===== */
+#pg-selma:not([hidden]){display:grid;gap:18px}
+.hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.hgrid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);gap:18px}
+.hzst{display:inline-block;margin-top:10px;font:600 13px/1 Inter,sans-serif;padding:6px 10px;border-radius:99px;background:#26323a;color:var(--mute)}
+.hzst.on{background:#2a2442;color:var(--car)}
+.hstat{display:inline-block;font:700 12px/1 Inter,sans-serif;letter-spacing:.08em;padding:6px 10px;border-radius:99px;background:#26323a;color:var(--ink)}
+.hstat.dry{background:#3a3220;color:var(--sun)}.hstat.live{background:#173528;color:var(--bat)}.hstat.bad{background:#3a2420;color:var(--bad)}
+.hbig{font:600 30px/1.05 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.hsub{color:var(--mute);font-size:14px;margin-top:4px}
+#hcmd{font-size:24px}
+.hbatt{display:flex;align-items:center;gap:3px;margin-top:12px}
+.hbatt .shell{flex:1;height:22px;border:2px solid #4a5a61;border-radius:6px;padding:2px}
+.hbatt .fill{height:100%;border-radius:3px;background:var(--bat);width:0;transition:width .6s}
+.hbatt .fill.low{background:var(--sun)}.hbatt .fill.crit{background:var(--bad)}
+.hbatt .tip{width:4px;height:10px;border-radius:0 2px 2px 0;background:#4a5a61}
+.ph{display:grid;grid-template-columns:34px 1fr 64px;align-items:center;gap:10px;margin:8px 0}
+.ph b{font:600 15px Inter,sans-serif;color:var(--mute)}
+.phbar{position:relative;height:16px;border-radius:8px;background:#1f292e;overflow:hidden}
+.phbar i{position:absolute;inset:0 auto 0 0;border-radius:8px;background:var(--bat)}
+.phbar i.w{background:var(--sun)}.phbar i.o{background:var(--bad)}
+.phbar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:#eef3f188}
+.ph span{font:600 17px "JetBrains Mono",monospace;text-align:right}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.plan li{display:grid;grid-template-columns:116px 1fr auto;gap:10px;padding:7px 10px;border-radius:9px;font-size:15px}
+.plan li.now{background:#1d282d;outline:1px solid #2f3e45}
+.plan .tm{font:500 14px "JetBrains Mono",monospace;color:var(--mute)}
+.plan .soc{color:var(--mute);font-variant-numeric:tabular-nums}
+.olist{margin:6px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.olist li{padding:3px 0}
+.hfoot{font-size:12.5px;color:var(--mute);line-height:1.5}
+@media (max-width:820px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.hgrid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="clock" id="clock">--:--</div>
+    <div><div class="date" id="date"></div><div class="status"><span class="dot" id="dot"></span><span id="fresh">Ansluter till Homey…</span></div></div>
+    <nav class="tabs" aria-label="Sidor"><a href="#hem" data-p="hem">Hem</a><a href="#energi" data-p="energi">Energi</a><a href="#rummen" data-p="rummen">Rummen</a><a href="#selma" data-p="selma">SELMA</a></nav><button id="hreload" class="hreload" type="button" aria-label="Uppdatera sidan" title="Uppdatera sidan">↻</button>
+    <div class="wx" id="wx"><b>–</b><div>Väder från SMHI</div></div>
+  </div>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="page" id="pg-hem">
+    <div class="hemgrid">
+      <div class="card lunchhero meal" id="c-lunch">
+        <div class="hrow"><h2>Skollunch</h2><span class="note"></span></div>
+        <div class="mtoday"><div class="ml" id="l1h">Idag</div><div class="md" id="l1">–</div><span class="mveg" id="l1v"></span></div>
+        <div class="mlist">
+          <div class="mrow"><span class="d" id="l2h">Imorgon</span><span class="m"><span id="l2">–</span><span class="mveg" id="l2v"></span></span></div>
+          <div class="mrow" id="l3box" hidden><span class="d" id="l3h">–</span><span class="m"><span id="l3">–</span><span class="mveg" id="l3v"></span></span></div>
+        </div>
+      </div>
+      <div class="card meal" id="c-mid">
+        <div class="hrow"><h2>Middagar</h2><span class="note" id="midw"></span></div>
+        <div class="mtoday"><div class="ml" id="midth">Idag</div><div class="md" id="midt">–</div></div>
+        <div class="mlist" id="midlist"></div>
+      </div>
+      <div class="card" id="c-wx">
+        <div class="hrow"><h2>Väder</h2><span class="note" id="wxfc"></span></div>
+        <div class="wxbig"><span class="big" id="wxt">–</span><span class="wxs" id="wxs"></span></div>
+        <div class="rows" id="wxrows"></div>
+      </div>
+      <div class="card" id="c-home">
+        <h2>Hemma</h2>
+        <div class="chips" id="hpeople"></div>
+        <div class="rows" id="hrows" style="margin-top:12px"></div>
+      </div>
+      <a class="card emini" href="#energi" id="c-emini">
+        <div class="hrow"><h2>Elpris</h2><span class="note">Energi ›</span></div>
+        <div class="pxnow"><b id="pxv">–</b><span id="pxt">inkl. nät, skatt, påslag och moms</span></div>
+        <div class="pxwrap" id="pxwrap"><svg id="pxsvg" width="100%" height="230" aria-label="Elpris idag och imorgon"></svg></div>
+      </a>
+    </div>
+  </div>
+
+  <div class="page" id="pg-energi" hidden>
+  <div>
+    <h1 class="head" id="head">Hämtar läget i huset…</h1>
+    <div class="sub" id="sub"></div>
+  </div>
+
+  <div class="main">
+    <div class="card flow" id="flowcard">
+      <svg viewBox="0 10 600 410" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Energiflöde mellan sol, nät, batteri, hus och bil">
+        <path id="w-sun" class="wire" stroke="var(--sun)" d="M300 92 V178"/>
+        <path id="w-grid" class="wire" stroke="var(--grid)" d="M128 226 H246"/>
+        <path id="w-bat" class="wire" stroke="var(--bat)" d="M472 226 H354"/>
+        <path id="w-car" class="wire" stroke="var(--car)" d="M300 274 V338"/>
+        <!-- sol -->
+        <g transform="translate(300 58)">
+          <circle r="30" fill="#2a2512" stroke="var(--sun)" stroke-width="2"/>
+          <circle r="11" fill="var(--sun)"/>
+          <g stroke="var(--sun)" stroke-width="2.5" stroke-linecap="round">
+            <path d="M0-21v-4M0 21v4M-21 0h-4M21 0h4M-15-15l-3-3M15 15l3 3M15-15l3-3M-15 15l-3 3"/>
+          </g>
+          <text x="46" y="-4" fill="var(--mute)" font-size="12" class="lbl">SOL</text>
+          <text x="46" y="18" fill="var(--ink)" font-size="22" font-weight="600" id="t-sun">–</text>
+        </g>
+        <!-- nät -->
+        <g transform="translate(92 226)">
+          <circle r="34" fill="#13202f" stroke="var(--grid)" stroke-width="2"/>
+          <path d="M-10 18 L0 -18 L10 18 M-14 -6 H14 M-12 4 H12" stroke="var(--grid)" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+          <text x="0" y="62" text-anchor="middle" fill="var(--mute)" font-size="12" class="lbl">NÄT</text>
+          <text x="0" y="86" text-anchor="middle" fill="var(--ink)" font-size="22" font-weight="600" id="t-grid">–</text>
+          <text x="0" y="106" text-anchor="middle" fill="var(--mute)" font-size="14" id="t-grid2"></text>
+        </g>
+        <!-- hus -->
+        <g transform="translate(300 226)">
+          <path d="M-52 4 L0 -44 L52 4 V46 H-52 Z" fill="#1d272c" stroke="var(--house)" stroke-width="2" stroke-linejoin="round"/>
+          <text x="0" y="16" text-anchor="middle" fill="var(--ink)" font-size="24" font-weight="700" id="t-house">–</text>
+          <text x="0" y="36" text-anchor="middle" fill="var(--mute)" font-size="11" class="lbl">HUS</text>
+        </g>
+        <!-- batteri -->
+        <g transform="translate(508 226)">
+          <rect x="-26" y="-38" width="52" height="76" rx="9" fill="#12231d" stroke="var(--bat)" stroke-width="2"/>
+          <rect x="-9" y="-45" width="18" height="7" rx="2" fill="var(--bat)"/>
+          <rect id="batfill" x="-20" y="32" width="40" height="0" rx="4" fill="var(--bat)" opacity=".85"/>
+          <text x="0" y="6" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="700" id="t-soc">–</text>
+          <text x="0" y="62" text-anchor="middle" fill="var(--mute)" font-size="12" class="lbl">BATTERI</text>
+          <text x="0" y="86" text-anchor="middle" fill="var(--ink)" font-size="22" font-weight="600" id="t-bat">–</text>
+          <text x="0" y="106" text-anchor="middle" fill="var(--mute)" font-size="14" id="t-bat2"></text>
+        </g>
+        <!-- bil -->
+        <g transform="translate(300 372)">
+          <path d="M-40 10 V-2 L-28 -18 H26 L40 -2 V10 Z" fill="#221b33" stroke="var(--car)" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="-22" cy="12" r="7" fill="var(--bg)" stroke="var(--car)" stroke-width="2"/>
+          <circle cx="22" cy="12" r="7" fill="var(--bg)" stroke="var(--car)" stroke-width="2"/>
+          <text x="58" y="-4" fill="var(--mute)" font-size="12" class="lbl" id="t-carname">POLESTAR 2</text>
+          <text x="58" y="18" fill="var(--ink)" font-size="20" font-weight="600" id="t-car">–</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="side">
+      <div class="card" id="batcard">
+        <div class="hrow"><h2>Husbatteri 20 kWh</h2><span class="pill" id="batpill">–</span></div>
+        <div class="big" id="soc">–<small>%</small></div>
+        <div class="meter"><i id="socbar" style="width:0"></i></div>
+        <div class="rows">
+          <div><span>Energi kvar</span><span id="kwh">–</span></div>
+          <div><span>Just nu</span><span id="batnow">–</span></div>
+          <div><span>Batteritemperatur</span><span id="battemp">–</span></div>
+          <div><span>Styrning</span><span id="hems">–</span></div>
+        </div>
+      </div>
+      <div class="card" id="pricecard">
+        <h2>Elpris just nu</h2>
+        <div class="pricewrap">
+          <div class="gauge"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="g0"/><circle cx="60" cy="60" r="50" class="g1" id="garc"/></svg>
+            <div class="gv"><b id="price">–</b><span>öre/kWh</span></div></div>
+          <div class="pnote" id="plevel"></div>
+        </div>
+        <div class="note" style="margin-top:8px">Billigaste kvartarna</div>
+        <div class="slots" id="cheap"></div>
+        <div class="note" style="margin-top:8px">Dyraste kvartarna</div>
+        <div class="slots" id="exp"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tiles">
+    <div class="card" id="c-today"><h2>Köpt el idag</h2><div class="mid" id="today">–</div><div class="note" id="cost"></div></div>
+    <div class="card" id="c-sol"><h2>Sol idag</h2><div class="mid" id="solday">–</div><div class="note" id="solfc"></div></div>
+    <div class="card" id="c-chg"><h2>Laddbox</h2><div class="mid" id="chg">–</div><div class="note" id="chg2"></div></div>
+    <div class="card" id="c-car"><h2>Bilen</h2><div class="mid" id="car">–</div><div class="note" id="car2"></div></div>
+  </div>
+
+
+  <div class="charts">
+    <div class="card">
+      <div class="hrow"><h2>Batteriets laddning, 24 h</h2><div class="legend"><span><i style="background:var(--bat)"></i>Laddnivå %</span></div></div>
+      <div class="fig"><svg id="ch-bat"></svg></div>
+    </div>
+    <div class="card">
+      <div class="hrow"><h2>Förbrukning och nät, 24 h</h2><div class="legend"><span><i style="background:var(--house)"></i>Huset</span><span><i style="background:var(--grid)"></i>Köpt från nät</span><span>kW</span></div></div>
+      <div class="fig"><svg id="ch-use"></svg></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="page" id="pg-rummen" hidden>
+    <div class="hrow rtop">
+      <h1 class="head" id="rhead">Rummen</h1>
+      <div class="chips" id="rstat"></div>
+    </div>
+    <div class="rooms" id="rooms"><div class="note">Hämtar rummen…</div></div>
+  </div>
+
+  <div class="page" id="pg-selma" hidden>
+    <div class="hrow rtop">
+      <h1 class="head" id="hhead">SELMA</h1>
+      <div class="chips"><span class="hstat" id="hstat">–</span><span class="note" id="hage"></span></div>
+    </div>
+    <div class="hgrid">
+      <div class="card"><h2>Planeraren vill</h2><div class="hbig" id="hmode">–</div><div class="hsub" id="hmode2"></div></div>
+      <div class="card"><h2>Utföraren</h2><div class="hbig" id="hcmd">–</div><div class="hsub" id="hcmd2"></div></div>
+      <div class="card"><h2>Batteri</h2><div class="hbig" id="hsoc">–</div><div class="hsub" id="hbat"></div><div class="hbatt"><div class="shell"><div class="fill" id="hbfill"></div></div><div class="tip"></div></div></div>
+      <div class="card"><h2>Besparing</h2><div class="hbig" id="hsave">–</div><div class="hsub">beräknat kommande dygn</div></div>
+    </div>
+    <div class="hgrid2">
+      <div class="card"><h2>Faser</h2><div id="hph"></div><div class="hsub" id="hph2"></div></div>
+      <div class="card"><h2>Laddbox</h2><div class="hbig" id="hzkw">–</div><div class="hsub" id="hzwho"></div><span class="hzst" id="hzconn">–</span><div class="hsub" id="hzx"></div></div>
+      <div class="card"><h2>Säkring idag</h2><div class="hbig" id="hol">–</div><div class="hsub" id="hol2"></div><ul class="olist" id="holist"></ul></div>
+    </div>
+    <div class="card"><h2>Plan</h2><ul class="plan" id="hplan"><li>–</li></ul></div>
+    <div class="card hfoot" id="hfoot"></div>
+  </div>
+
+  <div class="note">Data från Homey: Huawei Solar, HEMS, Kvartspris, Tibber Pulse, Zaptec och Polestar. <span id="rate">Uppdateras var 30:e sekund</span>, graferna var 10:e minut.</div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ID={inv:'3fee6845-5266-4412-9f84-b3fa0a1d767c',bat:'fb2f3006-6ae2-47ba-b77d-0fc1d934da2e',hems:'43a6ba3d-5015-48c0-9cec-6afd587b7456',
+price:'5828db0d-0e92-4bf1-b2fb-d58a065eca06',pulse:'b36cd4ec-02c6-4871-8ec5-9524b45cc1ab',chg:'e79b0468-8776-4a9f-82fb-7b652c174f82',
+car:'1a1cf0f3-93c9-44c5-9a23-755721252012',smhi:'512da070-013b-4a19-b598-23a5c02ab165',out:'bde09f07-ea01-41a3-92f2-955a8c677a65'};
+const LOG={soc:'homey:device:'+ID.bat+':measure_battery',house:'homey:device:'+ID.inv+':house_consumption',grid:'homey:device:'+ID.pulse+':energy_power'};
+const BAT_KWH=20;
+const nf=(v,d=1)=>Number(v).toLocaleString('sv-SE',{maximumFractionDigits:d,minimumFractionDigits:d});
+const num=v=>typeof v==='number'&&isFinite(v);
+const P=w=>!num(w)?'–':Math.abs(w)<1000?Math.round(Math.abs(w))+' W':nf(Math.abs(w)/1000)+' kW';
+const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+/* Elpris på Energi-sidan: samma pris som kurvan på Hem (spot + 0,36 + 0,36 + 0,10) × moms, från window.pxInfo.
+   Billigt/dyrt räknas mot idag+imorgon: billigaste 30 % = billigt, dyraste 30 % = dyrt. Saknas kurvdata används Homeys priskort. */
+let lastPr={};
+function priceUI(){const I=window.pxInfo,pr=lastPr||{};
+  const price=I&&num(I.now)?I.now:pr.measure_price;
+  set('price',num(price)?Math.round(price):'–');
+  const c=2*Math.PI*50,g=$('garc');if(!g)return;
+  let f=0,col='#2a353b',lvl='';
+  if(num(price)){
+    if(I&&num(I.min)&&I.max>I.min){f=(price-I.min)/(I.max-I.min);const cheap=price<=I.p30,dear=price>=I.p70;
+      col=cheap?'#55d6a6':dear?'#ff8a6b':'#f6c445';lvl=cheap?'Billigt just nu':dear?'Dyrt just nu':'Normalpris'}
+    else{f=price/300;col=price<100?'#55d6a6':price<200?'#f6c445':'#ff8a6b';lvl=price<100?'Billigt just nu':price<200?'Normalpris':'Dyrt just nu'}
+    f=Math.max(0.03,Math.min(1,f))}
+  g.style.strokeDasharray=(f*c)+' '+c;g.style.stroke=col;set('plevel',lvl);
+  const sl=(a,c2)=>a.map(x=>'<span class="pill '+c2+'">'+x+'</span>').join('')||'<span class="note">–</span>';
+  const fromStr=x=>(x||'').split(',').map(y=>y.trim()).filter(Boolean);
+  html('cheap',sl(I&&I.cheap?I.cheap:fromStr(pr.info_cheapest_slots),'lo'));html('exp',sl(I&&I.exp?I.exp:fromStr(pr.info_expensive_slots),'hi'))}
+
+const html=(id,v)=>{const e=$(id);if(e)e.innerHTML=v};
+
+/* klocka */
+const tick=()=>{const d=new Date();set('clock',d.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}));
+set('date',d.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'}))};
+tick();setInterval(tick,10000);
+
+/* svar från Homey kommer som text + JSON-lista */
+const fromText=t=>{if(typeof t!=='string')return null;for(const ch of['[','{']){const i=t.indexOf(ch);if(i<0)continue;try{const v=JSON.parse(t.slice(i));const a=arr(v);if(a)return a}catch(e){}}return null};
+const arr=v=>{if(Array.isArray(v))return v;if(v&&typeof v==='object'){for(const k of['devices','entries','logs','result','data','items','content']){const a=arr(v[k]);if(a)return a}
+  const vals=Object.values(v);if(vals.length&&vals.every(x=>x&&typeof x==='object'&&!Array.isArray(x)))return vals.map((x,i)=>x.id?x:Object.assign({id:Object.keys(v)[i]},x))}return null};
+/* tål flera svarsformer: JSON-objekt, text+JSON, eller JSON i ett senare textblock */
+const parse=r=>{if(!r)return null;if(r.payload===undefined&&!r.content)return arr(r)||fromText(r);
+  let a=arr(r.structuredContent)||arr(r.payload)||fromText(r.payload);if(a)return a;
+  for(const b of(r.content||[]))if(b&&b.type==='text'){a=fromText(b.text);if(a)return a}
+  const all=(r.content||[]).filter(b=>b&&b.type==='text').map(b=>b.text).join('\n');return fromText(all)};
+const dbg=r=>{try{const c=(r.content||[]).map(b=>b.type+':'+String(b.text||'').slice(0,40)).join(' | ');return 'payload='+typeof r.payload+' '+String(JSON.stringify(r.payload)||'').slice(0,60)+' · block: '+c}catch(e){return ''}};
+
+let last=0;
+const fresh=(ok,msg)=>{$('dot').className='dot '+(ok?'ok':'err');set('fresh',msg)};
+const stamp=r=>{const t=r&&r.cache&&r.cache.storedAt||Date.now();if(t<last)return;last=t;
+  fresh(true,'Uppdaterad '+new Date(t).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}))};
+setInterval(()=>{if(last&&Date.now()-last>5*60e3){$('dot').className='dot warn';set('fresh','Gammal data – senast '+new Date(last).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}))}},30000);
+
+const wire=(id,w,dirOut)=>{const e=$(id);const on=num(w)&&Math.abs(w)>40;e.classList.toggle('on',on);e.classList.toggle('rev',on&&dirOut);
+  if(on)e.style.setProperty('--sp',Math.max(.35,1.8-Math.abs(w)/3000)+'s')};
+
+const HEMS={selfconsumption:'Egenförbrukning',charge:'Laddar från nät',charging:'Laddar från nät',discharge:'Urladdning',idle:'Vilar',hold:'Håller laddning',peak_shaving:'Toppkapning',sell:'Säljer'};
+const CHG={plugged_in_charging:'Laddar',plugged_out:'Ej inkopplad',plugged_in:'Bil inkopplad',charging:'Laddar',paused:'Pausad',finished:'Klar',connected:'Bil inkopplad'};
+
+function render(list){
+  try{renderRooms(list)}catch(e){}
+  const by={};list.forEach(d=>by[d.id]=d.state||{});
+  const inv=by[ID.inv]||{},bat=by[ID.bat]||{},hems=by[ID.hems]||{},pr=by[ID.price]||{},pu=by[ID.pulse]||{},
+        ch=by[ID.chg]||{},car=by[ID.car]||{},wx=by[ID.smhi]||{},out=by[ID.out]||{};
+  const sol=inv.measure_power;
+  /* Nätet: Tibber Pulse sitter på elmätaren och är facit (+ = köper, − = säljer).
+     Växelriktarens grid_power har visat fel tecken, så den används bara om Pulse saknas. */
+  const prod=pu['measure_power.production'];
+  const grid=num(pu.measure_power)?(num(prod)&&prod>0&&!(pu.measure_power>0)?-prod:pu.measure_power):(num(inv.grid_power)?inv.grid_power:null);
+  const batP0=num(bat.charge_power)?bat.charge_power:bat.measure_power;
+  /* Huset = nät + sol − batteriladdning (energibalans), annars växelriktarens värde */
+  const house=num(grid)&&num(batP0)?Math.max(0,grid+(num(sol)?sol:0)-batP0):inv.house_consumption;
+  const batP=num(bat.charge_power)?bat.charge_power:bat.measure_power; /* + = laddar */
+  const soc=num(bat.measure_battery)?bat.measure_battery:bat.total_soc;
+  const chP=ch.measure_power,price=(window.pxInfo&&num(window.pxInfo.now))?window.pxInfo.now:pr.measure_price;
+
+  /* rubrik */
+  const parts=[];
+  if(num(house))parts.push('Huset drar <b>'+P(house)+'</b>.');
+  const s2=[];
+  if(num(batP)&&batP<-40)s2.push('Batteriet ger <span class="b">'+P(batP)+'</span>');
+  else if(num(batP)&&batP>40)s2.push('batteriet laddas med <span class="b">'+P(batP)+'</span>');
+  if(num(sol)&&sol>40)s2.push('solen ger <span class="s">'+P(sol)+'</span>');
+  if(num(grid)&&grid>40)s2.push('du köper <span class="g">'+P(grid)+'</span>'+(num(price)?' för '+Math.round(price)+' öre/kWh':''));
+  else if(num(grid)&&grid<-40)s2.push('du säljer <span class="g">'+P(grid)+'</span>');
+  if(s2.length){let t=s2.length>1?s2.slice(0,-1).join(', ')+' och '+s2[s2.length-1]:s2[0];parts.push(t.charAt(0).toUpperCase()+t.slice(1)+'.')}
+  html('head',parts.join(' ')||'Inga energivärden från Homey just nu.');
+  set('sub',num(soc)?'Ungefär '+nf(soc/100*BAT_KWH)+' kWh kvar i batteriet.':'');
+
+  /* flöde */
+  set('t-sun',P(sol));set('t-house',P(house));
+  set('t-grid',P(grid));set('t-grid2',!num(grid)?'':grid>40?'köper':grid<-40?'säljer':'i balans');
+  set('t-bat',P(batP));set('t-bat2',!num(batP)?'':batP>40?'laddar':batP<-40?'laddar ur':'vilar');
+  set('t-soc',num(soc)?Math.round(soc)+' %':'–');
+  const f=$('batfill'),h=num(soc)?Math.max(0,Math.min(100,soc))/100*64:0;f.setAttribute('y',32-h);f.setAttribute('height',h);
+  wire('w-sun',sol,false);
+  wire('w-grid',grid,!(grid>0));
+  wire('w-bat',batP,batP>0);
+  wire('w-car',chP,false);
+  /* Vilken bil laddar? */
+  const charging=num(chP)&&chP>40;
+  const psIn=car.measure_vehicleConnected===true||car.measure_vehicleChargeState===true||(!!car.ev_charging_state&&car.ev_charging_state!=='plugged_out');
+  /* Laddboxens egna mätvärden avgör: tre faser eller > 4,5 kW kan bara vara Polestar (Explorer laddar 1-fas ca 3,7 kW).
+     Polestar-appens data kan vara gammal, så den används bara när laddningen ser ut som en enfasladdning. */
+  const chA=[1,2,3].map(i=>ch['measure_current.phase'+i]).filter(num),threePh=chA.filter(a=>a>2).length>=2;
+  const who=charging?((threePh||chP>4500||psIn)?'Polestar 2':'Explorer'):null;
+  if(who==='Explorer'){set('t-carname','EXPLORER');set('t-car','laddar '+P(chP))}
+  else{set('t-carname','POLESTAR 2');set('t-car',num(car.measure_battery)?Math.round(car.measure_battery)+' %'+(charging?' · laddar '+P(chP):''):'–')}
+
+  /* batteri */
+  html('soc',(num(soc)?Math.round(soc):'–')+'<small>%</small>');
+  $('socbar').style.width=(num(soc)?soc:0)+'%';
+  set('kwh',num(soc)?'≈ '+nf(soc/100*BAT_KWH)+' kWh':'–');
+  set('batnow',!num(batP)?'–':batP>40?'Laddar '+P(batP):batP<-40?'Ger '+P(batP):'Vilar');
+  set('battemp',num(bat.measure_temperature)?nf(bat.measure_temperature)+' °C':'–');
+  set('hems',hems.hems_action?(HEMS[hems.hems_action]||hems.hems_action):'HEMS');
+  {const bp=$('batpill');const st=!num(batP)?'–':batP>40?'Laddar':batP<-40?'Laddar ur':'Vilar';
+   bp.textContent=st;bp.className='pill '+(st==='Laddar'?'good':st==='Laddar ur'?'info':'amber')}
+
+  /* pris */
+  lastPr=pr;priceUI();
+
+  /* rutor */
+  html('today',num(pu.meter_power)?nf(pu.meter_power)+'<small>kWh</small>':'–');
+  set('cost',num(pu.accumulatedCost)?'Kostnad hittills '+nf(pu.accumulatedCost,2)+' kr':'');
+  html('solday',num(inv.daily_yield)?nf(inv.daily_yield)+'<small>kWh</small>':'–');
+  set('solfc',num(hems.hems_solar_forecast_tomorrow)?'Prognos imorgon '+nf(hems.hems_solar_forecast_tomorrow)+' kWh':'');
+  const chOn=ch.evcharger_charging||(num(chP)&&chP>40);
+  html('chg',chOn?P(chP):(CHG[ch.evcharger_charging_state]||'–'));$('chg').classList.toggle('txt',!chOn);
+  set('chg2',who?'Laddar '+who+(num(ch['meter_power.current_session'])?' · '+nf(ch['meter_power.current_session'])+' kWh hittills':''):(num(ch['meter_power.last_session'])?'Senaste laddning '+nf(ch['meter_power.last_session'])+' kWh':''));
+  html('car',num(car.measure_battery)?Math.round(car.measure_battery)+'<small>%</small>':'–');
+  /* HEMS-flikens laddbox-kort (samma bil-logik som ovan) */
+  {const cs=ch.evcharger_charging_state,conn=ch['alarm_generic.car_connected']===true||(!!cs&&cs!=='plugged_out');
+    set('hzkw',charging?P(chP):'Laddar inte');
+    {const ps=who==='Polestar 2'||(!charging&&psIn),soc=num(car.measure_battery)?Math.round(car.measure_battery):null,lim=num(car.target_polestarChargeLimit)?Math.round(car.target_polestarChargeLimit):null,rng=num(car.measure_vehicleRange)?Math.round(car.measure_vehicleRange):null;
+     const pinfo=ps&&psIn&&soc!=null?[soc+' %'+(charging&&lim?' → '+lim+' %':''),rng?rng+' km':''].filter(Boolean).join(' · '):'';
+     set('hzwho',charging?'Laddar '+who+(pinfo?' · '+pinfo:''):(pinfo?'Polestar 2 · '+pinfo:''));}
+    const zc=$('hzconn');if(zc){zc.textContent=conn?(charging?who+' inkopplad':(psIn?'Polestar 2 inkopplad':'Bil inkopplad')):'Ingen bil inkopplad';zc.className='hzst'+(conn?' on':'')}
+    const A=[1,2,3].map(i=>ch['measure_current.phase'+i]).filter(num);
+    set('hzx',charging?[num(ch['meter_power.current_session'])?nf(ch['meter_power.current_session'])+' kWh hittills':'',A.length?'max '+nf(Math.max(...A),1)+' A per fas':''].filter(Boolean).join(' · '):(num(ch['meter_power.last_session'])?'Senaste laddning '+nf(ch['meter_power.last_session'])+' kWh':''))}
+  set('car2',[num(car.measure_vehicleRange)?car.measure_vehicleRange+' km räckvidd':'',car.ev_charging_state==='plugged_out'?'ej inkopplad':car.ev_charging_state?'inkopplad':''].filter(Boolean).join(' · '));
+
+  /* väder */
+  /* temperatur från Utesensorn i Homey, SMHI som reserv */
+  const t=num(out.measure_temperature)?out.measure_temperature:wx.measure_air_temperature_cp;
+  html('wx','<b>'+(num(t)?nf(t)+' °C':'–')+'</b><div>'+[wx.measure_weather_situation_cp,num(wx.measure_wind_speed_cp)?nf(wx.measure_wind_speed_cp)+' m/s':''].filter(Boolean).join(' · ')+'</div>');
+
+  /* startsidan: väder i detalj */
+  set('wxt',num(t)?nf(t)+'°':'–');set('wxs',wx.measure_weather_situation_cp||'');
+  set('wxfc',num(out.measure_temperature)?'Utesensor':wx.forecast_for_cp?'SMHI '+String(wx.forecast_for_cp).replace(/^.*?(\d{1,2}:\d{2}).*$/,'kl $1'):'');
+  const sun=sunTimes(new Date());
+  html('wxrows',[
+    num(wx.air_temperature_feels_like_cp)?['Känns som',nf(wx.air_temperature_feels_like_cp)+'°']:null,
+    num(wx.measure_wind_speed_cp)?['Vind',nf(wx.measure_wind_speed_cp)+(num(wx.wind_gust_speed_cp)?' ('+nf(wx.wind_gust_speed_cp)+')':'')+' m/s']:null,
+    wx.measure_precipitation_situation_cp?['Nederbörd',wx.measure_precipitation_situation_cp]:null,
+    sun?['Sol upp / ner',sun.up+' – '+sun.down]:null
+  ].filter(Boolean).map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join(''));
+  /* startsidan: energi i korthet */
+  html('esent',$('head').innerHTML);
+  set('m-house',P(house));set('m-bat',num(soc)?Math.round(soc)+' %':'–');
+  set('m-grid',!num(grid)?'–':(grid>40?'+':grid<-40?'−':'')+P(grid));set('m-price',num(price)?Math.round(price)+' öre':'–');
+  /* startsidan: hemma */
+  {const home=list.filter(d=>(d.zone||'').includes('1. Personer')&&d.state&&'presence' in d.state);
+   html('hpeople',home.map(d=>`<span class="pill ${d.state.presence?'good':''}">${d.name}${d.state.presence?'':' · borta'}</span>`).join('')||'<span class="note">–</span>');
+   const lock=list.find(d=>d.type==='lock'),alarm=list.find(d=>d.type==='homealarm');
+   const al={disarmed:'Av',armed:'På',partially_armed:'Skalskydd'};
+   /* tvätt: vänster maskin via Home Connect (förlopp/tid kvar), annars uttagets effekt; höger via uttaget */
+   const hc=list.find(d=>d.id==='b821777a-8512-48f7-b853-39df96a8c74c'),hs=(hc&&hc.state)||{};
+   const pw=id=>{const d=list.find(x=>x.id===id);return d&&d.state&&num(d.state.measure_power)?d.state.measure_power:null};
+   const prog=parseInt(String(hs['bshc_string.progress']||'').replace(/[^0-9]/g,''),10);
+   const left=(num(prog)&&prog>0&&prog<100)||(pw('5dab7ce2-f919-4d0d-a44a-5e28ed2d5d79')||0)>5;
+   const right=(pw('5b67c144-9b98-4b40-89e9-27c28e3d2d13')||0)>5;
+   const wash=[];
+   if(left)wash.push('Vänster'+(num(prog)&&prog>0&&prog<100?' '+prog+' %':'')+(hs['bshc_string.remaining_time']?' · '+hs['bshc_string.remaining_time']+' kvar':''));
+   if(right)wash.push('Höger');
+   html('hrows',[
+     lock?['Ytterdörren',lock.state.locked?'Låst':'<span style="color:#ffb39e">Olåst</span>']:null,
+     alarm?['Larmet',al[alarm.state.homealarm_state]||alarm.state.homealarm_state]:null,
+     ['Tvätt',wash.length?'<span style="color:#7ee2a8">'+wash.join(' · ')+'</span>':(hs.alarm_contact===true?'Luckan öppen':'Ingen igång')],
+     ['Vecka',String(isoWeek(new Date()))]
+   ].filter(Boolean).map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join(''))}
+}
+
+/* sol upp/ner för Uddevalla (NOAA-förenkling) */
+function sunTimes(d){const lat=58.35*Math.PI/180,lon=11.94;const rad=Math.PI/180;
+  const n=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2000,0,1,12))/864e5)+0.0008;
+  const J=n-lon/360,M=(357.5291+0.98560028*J)%360,C=1.9148*Math.sin(M*rad)+0.02*Math.sin(2*M*rad)+0.0003*Math.sin(3*M*rad);
+  const L=(M+C+180+102.9372)%360,Jt=2451545+J+0.0053*Math.sin(M*rad)-0.0069*Math.sin(2*L*rad);
+  const dec=Math.asin(Math.sin(L*rad)*Math.sin(23.44*rad));
+  const cw=(Math.sin(-0.833*rad)-Math.sin(lat)*Math.sin(dec))/(Math.cos(lat)*Math.cos(dec));if(cw<-1||cw>1)return null;
+  const w=Math.acos(cw)/rad,toD=j=>new Date((j-2440587.5)*864e5),f=x=>x.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
+  return{up:f(toD(Jt-w/360)),down:f(toD(Jt+w/360))}}
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);
+  return Math.ceil(((t-new Date(Date.UTC(t.getUTCFullYear(),0,1)))/864e5+1)/7)}
+
+/* skollunch från Homey-variablerna som HomeyScript fyller */
+const VID={idag:'231ace8e-f04a-43c0-8405-335ee94b07aa',nasta:'8588da0a-9f63-42ce-884f-2cf3a3a6ef9e',dag3:'dag3'};
+const lunchOne=(v,el,head,def)=>{let o=null;try{o=JSON.parse(v)}catch(e){}
+  if(!o){set(el,v||'–');set(el+'v','');set(head,def);return}
+  set(head,def==='Idag'?'Idag':def==='Dag3'?(o.dag||'–'):(o.nastaSkoldag?o.dag:'Imorgon'));if(def==='Idag'&&o.dag)set(head,'Idag, '+o.dag.toLowerCase());
+  set(el,o.helg?'Ingen skollunch, helg':o.saknas?'Ingen meny publicerad':o.lunch);
+  set(el+'v',o.veg&&o.veg!==o.lunch?'Vegetarisk: '+o.veg:'')};
+/* Middagar: kalendern calendar.middagar (Google-kalender i HA), idag + 6 dagar framåt */
+const MDAG=['Sön','Mån','Tis','Ons','Tor','Fre','Lör'],DAGN=['söndag','måndag','tisdag','onsdag','torsdag','fredag','lördag'];
+function renderMid(ev){const box=$('midlist');if(!box||!Array.isArray(ev))return;
+  const d0=new Date();d0.setHours(0,0,0,0);const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const by={};ev.forEach(e=>{const k=(e.s||'').slice(0,10);(by[k]=by[k]||[]).push(e)});
+  let h='',tag='';
+  for(let i=0;i<7;i++){const d=new Date(d0);d.setDate(d0.getDate()+i);const es=by[key(d)]||[];const txt=es.map(e=>e.t).join(' · ');
+    if(i===0){if(es[0]&&es[0].w)tag=es[0].w;set('midth','Idag, '+DAGN[d.getDay()]);set('midt',txt||'Inget planerat');continue}
+    const lbl=i===1?'Imorgon':MDAG[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1);
+    h+='<div class="mrow"><span class="d">'+esc(lbl)+'</span><span class="m">'+(txt?esc(txt):'<span class="note">–</span>')+'</span></div>'}
+  box.innerHTML=h;set('midw',tag)}
+function renderLunch(vars){const by={};(vars||[]).forEach(v=>by[v.id]=v.value);
+  lunchOne(by[VID.idag],'l1','l1h','Idag');lunchOne(by[VID.nasta],'l2','l2h','Imorgon');
+  const b3=$('l3box'),v3=by[VID.dag3];if(b3){b3.hidden=!v3||v3==='null';if(!b3.hidden)lunchOne(v3,'l3','l3h','Dag3')}}
+
+/* ---------- sidor ---------- */
+const showPage=f=>{let h=(location.hash||'#hem').slice(1);if(h==='hems')h='selma';const p=typeof f==='string'?f:(['energi','rummen','selma'].includes(h)?h:'hem');
+  document.querySelectorAll('.page').forEach(x=>x.hidden=x.id!=='pg-'+p);
+  document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
+  $('wx').style.visibility=p==='hem'?'hidden':'';
+  if(p==='energi')draw()};
+window.addEventListener('hashchange',showPage);
+/* tillbaka till startsidan efter 5 minuter utan beröring */
+let lastTouch=Date.now();
+['pointerdown','touchstart','keydown','wheel'].forEach(ev=>document.addEventListener(ev,()=>{lastTouch=Date.now()},{passive:true}));
+setInterval(()=>{if(Date.now()-lastTouch>5*60e3&&$('pg-hem').hidden){
+  try{location.hash='#hem'}catch(e){} showPage('hem');lastTouch=Date.now()}},15000);
+
+/* ---------- rummen ---------- */
+let kick=()=>{};
+const pend={}; /* id+cap -> {v,t}: visa det du ställt in tills Homey bekräftar */
+const pv=(id,cap,real)=>{const k=id+cap,x=pend[k];if(!x)return real;if((cap==='dim'?Math.abs(real-x.v)<0.02:real===x.v)||Date.now()-x.t>45000){delete pend[k];return real}return x.v};
+const ORDER=['Vardagsrum','Kök','Hall','Master Bedroom','Alva','Emmie','Leia','Badrum','Lilla toan','Ebbas rum','Jackies rum','Allrum','Gillestugan','Nedre hall','Tvättstuga','Förråd','Matkällare','Fryshall','Garage','Utomhus','Övrigt','Hem'];
+const NAMES={'Master Bedroom':'Sovrum','Hem':'Hela huset','Alva':'Alvas rum','Emmie':'Emmies rum','Leia':'Leias rum'};
+const SKIPZ=['1. Personer','Digital stuff','Bilar'];
+const roomOf=z=>{const p=(z||'').split('>').map(x=>x.trim()).filter(Boolean);p.shift();if(!p.length)return'Hem';
+  if(p[0]==='Nedervåning'){return p[1]==='Hall'?'Nedre hall':(p[1]||'Nedervåning')}return p[0]};
+const isLamp=d=>d.type==='light'||(d.type==='socket'&&/lamp|ljus|slinga|stjärna|natti|julgran/i.test(d.name));
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let lastList=[],busyUntil=0;
+let openRooms=new Set();try{openRooms=new Set(JSON.parse(localStorage.getItem('energipanel.open')||'[]'))}catch(e){}
+const saveOpen=()=>{try{localStorage.setItem('energipanel.open',JSON.stringify([...openRooms]))}catch(e){}};
+function renderRooms(list,force){
+  lastList=list;
+  if(!force&&Date.now()<busyUntil)return; /* rita inte om medan du drar i ett reglage */
+  const R={};
+  list.forEach(d=>{const z=(d.zone||'').split('>').map(x=>x.trim());if(SKIPZ.some(k=>z.includes(k)))return;
+    const r=roomOf(d.zone),st=d.state||{};const o=R[r]=R[r]||{key:r,name:NAMES[r]||r,sens:[],th:null,lamps:[],upper:!z.includes('Nedervåning')};
+    if((d.type==='sensor'||d.type==='thermostat')&&num(st.measure_temperature))o.sens.push({t:st.measure_temperature,h:st.measure_humidity,pri:d.type==='sensor'?0:1});
+    if(d.type==='thermostat'&&num(st.target_temperature)&&!o.th)o.th={id:d.id,v:st.target_temperature};
+    if(isLamp(d)&&'onoff' in st)o.lamps.push({id:d.id,name:d.name,on:pv(d.id,'onoff',!!st.onoff),dim:num(st.dim)?pv(d.id,'dim',st.dim):null})});
+  const keys=Object.keys(R).filter(k=>R[k].sens.length||R[k].lamps.length||R[k].th)
+    .sort((a,b)=>{const ia=ORDER.indexOf(a),ib=ORDER.indexOf(b);return(ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b,'sv')});
+  html('rooms',keys.map(k=>{const o=R[k];o.sens.sort((a,b)=>a.pri-b.pri);
+    /* övervåningen: temp och fukt bara från termostaten */
+    if(o.upper&&o.sens.some(x=>x.pri===1))o.sens=o.sens.filter(x=>x.pri===1);const s=o.sens[0],hum=o.sens.find(x=>num(x.h));
+    const short=n=>n.replace(new RegExp('^'+k+'(\\s+|\\s*[-–]\\s*)','i'),'').replace(/\s*-\s*Smart Radiator Thermostat/i,'')||n;
+    const on=o.lamps.filter(l=>l.on).length,open=openRooms.has(k);
+    const tv=o.th?pv(o.th.id,'target_temperature',o.th.v):null;
+    const meta=o.lamps.length?(on?`<span class="lit on">${on} tänd${on>1?'a':''}</span>`:`<span class="lit">Släckt</span>`):'';
+    return `<section class="room${open?' open':''}${on?' haslight':''}">
+      <button class="rhead" data-room="${esc(k)}" aria-expanded="${open}">
+        <span class="rn">${esc(o.name)}</span>
+        <span class="rt">${s?nf(s.t)+'°':''}</span>
+        <span class="rmeta">${meta}${hum?`<span>${Math.round(hum.h)} % fukt</span>`:''}</span>
+      </button>
+      <div class="rbody"${open?'':' hidden'}>
+        ${o.th?`<div class="row"><span class="ln">Värme, mål</span><span class="stepper"><button class="btn" data-th="${o.th.id}" data-v="${tv}" data-d="-0.5" aria-label="Sänk">−</button><b>${nf(tv)}°</b><button class="btn" data-th="${o.th.id}" data-v="${tv}" data-d="0.5" aria-label="Höj">+</button></span></div>`:''}
+        ${o.lamps.map(l=>`<div class="row lamp${l.on?' on':''}">
+          <span class="ln">${esc(short(l.name))}</span>
+          <label class="sw"><input type="checkbox" data-id="${l.id}"${l.on?' checked':''} aria-label="${esc(l.name)}"><i></i></label>
+          ${l.dim!==null?`<div class="dimrow"><input type="range" class="dim" min="1" max="100" value="${Math.max(1,Math.round(l.dim*100))}" data-dim="${l.id}" aria-label="Ljusstyrka ${esc(l.name)}" style="--p:${Math.round(l.dim*100)}%"><span class="pct">${Math.round(l.dim*100)} %</span></div>`:''}
+        </div>`).join('')}
+      </div>
+    </section>`}).join('')||'<div class="note">Inga rum hittades.</div>');
+  const home=list.filter(d=>(d.zone||'').includes('1. Personer')&&d.state&&d.state.presence===true).map(d=>d.name);
+  const lock=list.find(d=>d.type==='lock'),alarm=list.find(d=>d.type==='homealarm');
+  const al={disarmed:'Larmet av',armed:'Larmat',partially_armed:'Skalskydd'};
+  html('rstat',[home.length?`<span class="pill">Hemma: ${esc(home.join(', '))}</span>`:'<span class="pill">Ingen hemma</span>',
+    lock?`<span class="pill ${lock.state.locked?'good':'warn'}">${esc(lock.name)}: ${lock.state.locked?'låst':'olåst'}</span>`:'',
+    alarm?`<span class="pill">${al[alarm.state.homealarm_state]||esc(alarm.state.homealarm_state||'')}</span>`:''].join(''));
+}
+const act=(id,cap,v)=>{pend[id+cap]={v,t:Date.now()};
+  if(!haCall){set('fresh','Kan inte styra – ingen kontakt med Home Assistant');return}
+  haCall(id,cap,v).then(()=>{if(cap==='dim')pend[id+'onoff']={v:true,t:Date.now()}})
+   .catch(e=>{delete pend[id+cap];renderRooms(lastList,true);$('dot').className='dot warn';
+     set('fresh','Kunde inte ändra: '+((e&&e.message)||'fel'))})};
+const rooms=$('rooms');
+rooms.addEventListener('click',e=>{
+  const h=e.target.closest('.rhead');
+  if(h){const k=h.dataset.room;openRooms.has(k)?openRooms.delete(k):openRooms.add(k);saveOpen();renderRooms(lastList,true);return}
+  const b=e.target.closest('button[data-th]');
+  if(b){const v=Math.max(5,Math.min(30,(+b.dataset.v)+(+b.dataset.d)));
+    pend[b.dataset.th+'target_temperature']={v,t:Date.now()};renderRooms(lastList,true);
+    clearTimeout(window._tt);window._tt=setTimeout(()=>act(b.dataset.th,'target_temperature',v),1200)}});
+rooms.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.id){act(t.dataset.id,'onoff',t.checked);t.closest('.row').classList.toggle('on',t.checked);
+    const sec=t.closest('.room');setTimeout(()=>renderRooms(lastList,true),50)}
+  if(t.dataset.dim){busyUntil=Date.now()+1500;act(t.dataset.dim,'dim',(+t.value)/100)}});
+rooms.addEventListener('input',e=>{const t=e.target;if(!t.dataset.dim)return;busyUntil=Date.now()+4000;
+  t.style.setProperty('--p',t.value+'%');t.nextElementSibling.textContent=t.value+' %'});
+rooms.addEventListener('pointerdown',e=>{if(e.target.dataset&&e.target.dataset.dim)busyUntil=Date.now()+8000});
+
+/* grafer */
+const series={soc:null,house:null,grid:null};
+function chart(svg,lines,maxFix){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const all=lines.filter(l=>l.d&&l.d.length);if(!all.length){svg.innerHTML='<text x="10" y="24" fill="#8b9a9f" font-size="14">Hämtar historik…</text>';return}
+  const t0=Date.now()-864e5,t1=Date.now(),pl=34,pb=20,pt=8,pr=6;
+  let max=maxFix||Math.max(...all.flatMap(l=>l.d.map(p=>p.v)),100);if(!maxFix)max=Math.ceil(max/1000)*1000;
+  const x=t=>pl+(t-t0)/(t1-t0)*(W-pl-pr),y=v=>pt+(1-Math.max(0,v)/max)*(H-pt-pb);
+  let g='';
+  [0,.5,1].forEach(f=>{const v=max*f,yy=y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="#243037"/><text x="${pl-6}" y="${yy+4}" text-anchor="end" fill="#8b9a9f" font-size="12">${maxFix?Math.round(v):nf(v/1000,v%1000?1:0)}</text>`});
+  const now=new Date();for(let h=0;h<24;h+=6){const d=new Date(now);d.setMinutes(0,0,0);d.setHours(h);let t=d.getTime();if(t>t1)t-=864e5;if(t<t0)t+=864e5;
+    if(W>420||h%12===0)g+=`<text x="${x(t)}" y="${H-4}" text-anchor="middle" fill="#8b9a9f" font-size="12">${String(h).padStart(2,'0')}</text>`}
+  all.forEach(l=>{const pts=l.d.filter(p=>p.t>=t0).map(p=>x(p.t).toFixed(1)+','+y(p.v).toFixed(1));if(pts.length<2)return;
+    if(l.fill)g+=`<path d="M${pts[0].split(',')[0]},${y(0)} L${pts.join(' L')} L${pts[pts.length-1].split(',')[0]},${y(0)} Z" fill="${l.c}" opacity=".18"/>`;
+    g+=`<path d="M${pts.join(' L')}" fill="none" stroke="${l.c}" stroke-width="2" stroke-linejoin="round"/>`});
+  svg.innerHTML=g;
+}
+const draw=()=>{chart($('ch-bat'),[{d:series.soc,c:'#55d6a6',fill:1}],100);
+  chart($('ch-use'),[{d:series.house,c:'#eef3f1'},{d:series.grid,c:'#6aa8ff',fill:1}])};
+new ResizeObserver(draw).observe($('ch-bat'));new ResizeObserver(draw).observe($('ch-use'));
+const toPts=a=>(a||[]).filter(p=>num(p.v)).map(p=>({t:Date.parse(p.t),v:p.v}));
+
+/* felhantering */
+const MSG={needs_reauth:'Homey-kopplingen behöver loggas in igen: claude.ai → Inställningar → Kopplingar.',
+server_not_connected:'Lägg till Homey under claude.ai → Inställningar → Kopplingar.',
+selection_required:'Välj vilken Homey-koppling sidan ska använda i rutan som claude.ai visar.',
+not_in_manifest:'Sidan har inte fått tillgång till Homey. Ladda om och tillåt Homey.',
+approval_required:'Sidan behöver ditt godkännande för att läsa Homey.',
+blocked_by_policy:'Homey är blockerat för ditt konto.',
+not_granted:'Den här vyn kan inte läsa Homey. Öppna sidan på claude.ai inloggad som du.',
+capability_disabled:'Den här vyn kan inte läsa Homey. Öppna sidan på claude.ai inloggad som du.'};
+const DENY=['needs_reauth','server_not_connected','blocked_by_policy','approval_required','not_in_manifest','consent_required'];
+const banner=t=>{const b=$('banner');b.textContent=t||'';b.classList.toggle('on',!!t)};
+let approveBtn=false;
+function onErr(e){const c=e&&e.code;
+  if(c==='server_unavailable'||c==='upstream_error'||c==='rate_limited'||c==='tool_error'){
+    const t=new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
+    $('dot').className='dot warn';
+    set('fresh',(last?'Visar värden från '+new Date(last).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})+' · ':'')+'Homey svarade med fel '+t+', försöker igen'+(e&&e.message?' ('+String(e.message).slice(0,70)+')':''));
+    if(!last)banner('Homey svarade med ett fel. Sidan försöker igen om en minut.');
+    return}
+  banner(MSG[c]||('Kunde inte läsa Homey ('+(c||'okänt fel')+').'));fresh(false,'Ingen kontakt med Homey');
+  if(DENY.includes(c))document.querySelectorAll('.card').forEach(x=>x.classList.add('stale'));
+  if(c==='approval_required'&&!approveBtn){approveBtn=true;const b=document.createElement('button');b.textContent='Tillåt Homey';
+    b.style.cssText='margin-left:10px;font:600 16px Barlow;padding:10px 16px;border-radius:10px;border:0;background:#f6c445;color:#111;min-height:44px';
+    b.onclick=()=>mcp&&mcp.callTool('Homey','list_devices',{}).then(r=>{const l=parse(r);if(l){render(l);stamp(r);banner('');document.querySelectorAll('.stale').forEach(x=>x.classList.remove('stale'))}}).catch(onErr);
+    $('banner').appendChild(b)}}
+
+showPage();
+/* ================= Home Assistant (lokalt, live via websocket) ================= */
+const ZMAP={"00a4423a":["Hem > Vardagsrum  > Vardagsrum Fönster/dörr","Vänster"],"02228750":["Hem > Nedervåning > Ebbas rum","Taklampa"],"0229d206":["Hem > 1. Personer","Jackie"],"02ced612":["Hem > Lilla toan","Lilla Toan - Smart Radiator Thermostat"],"0359151a":["Hem > Nedervåning > Förråd","Förrådet"],"03f991cb":["Hem > Nedervåning > Jackies rum","Taklampa"],"046e79b6":["Hem > Utomhus","Lennart jr."],"046f4015":["Hem > Nedervåning > Ebbas rum","Termometer Ebba"],"04dc081c":["Hem > Garage","Temp Garage"],"05386720":["Hem > Kök","Rullgardin Kök 1"],"069c692c":["Hem > Nedervåning > Allrum","Lampa 4"],"0b846809":["Hem > Badrum","Takspottar"],"0bec6577":["Hem > Nedervåning > Gillestugan","Shelly Gillestugan"],"0d80d603":["Hem > 1. Personer","Ebba"],"0f467b7d":["Hem > Master Bedroom","Rullgardin Master Bedroom"],"109659f9":["Hem > Hall","Lampa hallbyrå"],"121f56b0":["Hem > Övrigt","Köksfönster 2"],"12282e45":["Hem > Hall","Julstjärna hall"],"12e7b394":["Hem > Utomhus","Vägglampa Utanför Sovrum"],"17a67e75":["Hem > 1. Personer","Leia"],"1a1cf0f3":["Hem > Bilar","P2"],"1b642007":["Hem > Emmie","Termometer Emmie"],"2068bbc1":["Hem > Emmie","Nattinatt"],"20bb7c6d":["Hem > Leia","Termometer Leia"],"22a70f50":["Hem > Emmie","Emmies rum - Smart Radiator Thermostat"],"269a735d":["Hem > Vardagsrum  > Vardagsrum Fönster/dörr","Mitten"],"26cb9653":["Hem > Nedervåning > Allrum","Lampa 2"],"2704caa1":["Hem > Vardagsrum ","Samtliga"],"272d9920":["Hem > Övrigt","Köksfönster 1"],"2868b955":["Hem > Nedervåning > Fryshall","Motion Sensor"],"2aa62cf1":["Hem > Vardagsrum ","Taklampa vardagsrum"],"2dc11228":["Hem > Hall","Motion Sensor Toa/Hall"],"2e666a45":["Hem > Master Bedroom","Master bedroom"],"2f18b908":["Hem > Nedervåning > Hall","Shelly nedre hall"],"30b86205":["Hem > Nedervåning > Hall","Motion Sensor tvättstuga"],"332d8007":["Hem > Garage","Luftvärmepump"],"34feb4cb":["Hem > Vardagsrum ","Tak 2"],"365e7b6f":["Hem > Vardagsrum  > Vardagsrum Fönster/dörr","Höger"],"3a9a7d6b":["Hem > Nedervåning > Fryshall","Tunable LED Spot 1"],"3fd32d44":["Hem > Leia","Fönsterlampa"],"3fee6845":["Hem","Inverter"],"412a03c3":["Hem > Vardagsrum ","Tak 4"],"431d8f7c":["Hem > Nedervåning > Matkällare","Taklampa matkällare"],"43a6ba3d":["Hem","HEMS Controller"],"443c2d59":["Hem > Övrigt","Lampa Köksfönster 2"],"4462576b":["Hem > Nedervåning > Tvättstuga","Varmvattenberedaren"],"450c689e":["Hem > Vardagsrum ","Växtlampa"],"4c62fb92":["Hem > Kök","iPadladdare"],"512da070":["Hem > Övrigt","SMHI weather"],"53781c68":["Hem > Leia","Rullgardin Leia"],"55b7d1cc":["Hem > Nedervåning > Matkällare","Dörrbrytare"],"55da4202":["Hem > 1. Personer","Alex"],"56a38a18":["Hem > Bilar","Zaptec Av/På"],"5828db0d":["Hem","Quarter Price Sensor"],"585cb93f":["Hem > Hall","Termometer Hall"],"588310d6":["Hem > Hall","Taklampa utanför sovrum Grupp"],"58f2e5e5":["Hem > Övrigt","Lampa Köksfönster 3"],"5b24ec50":["Hem > Kök > Kök Fönster/dörr","Rullgardiner kök"],"5b67c144":["Hem > Nedervåning > Tvättstuga","Tvättmaskin Höger"],"5dab7ce2":["Hem > Nedervåning > Tvättstuga","Tvättmaskin Vänster"],"5e75575a":["Hem > Nedervåning > Allrum","Lampa 1"],"5ecb2145":["Hem > Nedervåning > Hall","Gillestugehall"],"6469e513":["Hem > Hall","Motion Sensor Emmie"],"66eb1a55":["Hem > Nedervåning > Förråd","Ström Element"],"69a2c917":["Hem > Alva","Färglampa Alva"],"69b44e54":["Hem > Garage","Avfuktare"],"69c65e1f":["Hem > Nedervåning > Matkällare","Termometer Matkällare"],"6d1a1246":["Hem > Övrigt","Hallampa 1"],"6d514b4e":["Hem > Övrigt","Lampa Köksfönster 1"],"7014cd43":["Hem > Nedervåning > Hall","Nedre hall - Smart Radiator Thermostat"],"73e81d99":["Hem > Vardagsrum ","Vardagsrum - Smart Radiator Thermostat"],"748330c4":["Hem > Nedervåning > Hall","Motion Sensor trapp"],"77772004":["Hem > Bilar","Starta Manuellt Laddning P2"],"7781bd18":["Hem > Nedervåning > Gillestugan","Motion Sensor Gillestugan"],"80c89b34":["Hem > Emmie","Rullgardin Emmie"],"82b56a63":["Hem > Vardagsrum ","Julgran"],"83310e2c":["Hem > Hall","Ytterdörrlås"],"8401ce17":["Hem > Övrigt","Taklampa 2"],"8c3295c1":["Hem > Kök","Rullgardin Kök 2"],"8d5816cd":["Hem > Hall","Taklampa Hall Grupp"],"90199afa":["Hem > Alva","Alvas rum"],"90a0a100":["Hem > Utomhus","Ljusslinga Utekök"],"928ec736":["Hem > Kök","Rullgardin Köksbord"],"93965f43":["Hem > Leia","Leias rum"],"93f0e185":["Hem > Nedervåning > Tvättstuga","Elpatron"],"94137596":["Hem > Övrigt","Rullgardiner Kök"],"94fbd8ad":["Hem > Master Bedroom","Fönsterlampa"],"98b75d57":["Hem > Utomhus","Strålkastare parkering"],"98cb9e3d":["Hem > Utomhus","Vägglampa Grill"],"999a8696":["Hem > Leia","Leias knapp"],"99a5fb03":["Hem","Mysbelysning"],"9cad5e53":["Hem > Kök > Kök Fönster/dörr","Köksfönster"],"9f506bd1":["Hem > Master Bedroom","Master bedroom - Smart Radiator Thermostat"],"a145817b":["Hem > Nedervåning > Allrum","Belysning tv-bänk"],"a2aa0d31":["Hem > Nedervåning > Jackies rum","Termometer Jackie"],"a425fdb5":["Hem > Leia","Leias rum - Smart Radiator Thermostat"],"a78f1451":["Hem > Nedervåning > Allrum","Taklampa Allrum"],"a8693e6c":["Hem > Vardagsrum ","Skåpslampor"],"a926cc84":["Hem > Vardagsrum ","Vardagsrum"],"a93a27c0":["Hem","Home"],"ad337535":["Hem","Ventilation"],"ae73d0f0":["Hem > Nedervåning > Allrum","Ägglampa"],"af1ee508":["Hem > Nedervåning > Förråd","Motion Sensor"],"b2054ece":["Hem > Utomhus","Taklampor"],"b36cd4ec":["Hem > Digital stuff","Pulse Nordmanneröd 350"],"b4edbf8e":["Hem > Garage","Rörelsesensor"],"b5175780":["Hem > Utomhus","Vägglampa Lounge"],"b5ba5330":["Hem > Vardagsrum  > Vardagsrum Fönster/dörr","Fönster Vänster"],"b5f43dd1":["Hem > 1. Personer","Anna"],"b69e41f5":["Hem > Alva","Myslampa"],"b70a36b5":["Hem","Healthbox 3.0"],"ba263a71":["Hem > Digital stuff","Rörelsesensor (sitter i matkällaren)"],"ba75f02f":["Hem > Övrigt","Taklampa 1"],"bb3b200c":["Hem > Övrigt","Taklampa 3"],"bbe5461d":["Hem > Vardagsrum ","Tak 3"],"bc267936":["Hem > Utomhus","Ljusslingor"],"bcf8a020":["Hem > Emmie","Emmies rum"],"bde09f07":["Hem > Utomhus","Utesensor"],"be36c002":["Hem > Alva","Rullgardin Alva"],"c1de51bd":["Hem > Nedervåning > Allrum","Termometer Allrum"],"c4322d2c":["Hem > Nedervåning > Förråd","Taklampa"],"c4d9940b":["Hem > Kök","Termometer Kök"],"c5827421":["Hem > Vardagsrum  > Vardagsrum Fönster/dörr","Altandörr"],"c776b652":["Hem > Utomhus","Temp utekök"],"cb41f0b2":["Hem > Nedervåning > Hall","Matkällarhall"],"cb85d435":["Hem > Alva","Termometer Alva"],"ce261f87":["Hem > Alva","Alvas rum - Smart Radiator Thermostat"],"d33e4efc":["Hem","Lås & Larm"],"d3727c92":["Hem > Kök","Kök - Smart Radiator Thermostat"],"d4bdfe7f":["Hem > Nedervåning > Fryshall","Tunable LED Spot 3"],"d860a34c":["Hem > Vardagsrum  > Vardagsrum Fönster/dörr","Fönster Höger"],"d94931f2":["Hem > Emmie","Färglampa Emmie"],"e0a1313e":["Hem > Övrigt","Hallampa 2"],"e0ce93fb":["Hem > Nedervåning > Jackies rum","”sovlampa”"],"e3cab70d":["Hem > Nedervåning > Gillestugan","Temperature and Humidity Sensor"],"e79b0468":["Hem > Bilar","Hemmaladdaren"],"e853ec53":["Hem > Övrigt","Köksfönster 3"],"ea09f96b":["Hem > Vardagsrum ","Tak 5"],"ea2d3e6f":["Hem > Garage","Garagelampan"],"ea3738a6":["Hem > Nedervåning > Allrum","Lampa 3"],"ef62dd07":["Hem > Utomhus","Ljusslinga garage"],"f1a1c4ad":["Hem > Hall","Hall - Smart Radiator Thermostat"],"f2a46bf0":["Hem > Nedervåning > Fryshall","Tunable LED Spot 2"],"f392f1d5":["Hem > Master Bedroom","Temp Master Bedroom"],"f617bb87":["Hem > Vardagsrum ","Tak 1"],"f684cf7a":["Hem > Kök > Kök Fönster/dörr","Lampor Köksfönster"],"fb2f3006":["Hem","Husbatteri 20kWh"],"b3be24a0":["Hem > Vardagsrum ","Spot 1"],"91e23f69":["Hem > Vardagsrum ","Spot 2"],"0fcedae9":["Hem > Vardagsrum ","Spot 3"],"6e9e9a90":["Hem > Vardagsrum ","Spot 4"],"f952b2b0":["Hem > Vardagsrum ","Spot 5"],"b821777a":["Hem > Nedervåning > Tvättstuga","Tvättmaskin"]};
+const BOOLC=['measure_vehicleConnected','measure_vehicleChargeState','alarm_generic.car_connected'];
+const TYPE_OVR={'0bec6577':'light','98b75d57':'light','3fee6845':'solarpanel','fb2f3006':'other','e79b0468':'evcharger'};
+const ENT={hist:{soc:['fb2f3006','measure_battery'],house:['3fee6845','house_consumption'],grid:['b36cd4ec','measure_power']}};
+let haCall=null;
+(function(){
+  const LS='energipanel.v1',TK='energipanel.token';
+  const base=location.origin, wsUrl=(location.protocol==='https:'?'wss':'ws')+'://'+location.host+'/api/websocket';
+  const save=extra=>{try{const c=JSON.parse(localStorage.getItem(LS)||'{}');Object.assign(c,extra);localStorage.setItem(LS,JSON.stringify(c))}catch(e){}};
+  try{const c=JSON.parse(localStorage.getItem(LS)||'null');
+    if(c&&c.list&&Date.now()-c.t<6*36e5){render(c.list);last=0;stamp({cache:{storedAt:c.t}})}
+    if(c&&c.lunch)renderLunch(c.lunch);
+    if(c&&c.mid)renderMid(c.mid);
+    if(c&&c.series){Object.assign(series,c.series);draw()}}catch(e){}
+
+  /* ---- token: 1) egen långlivad token, 2) HA-inloggningen i samma webbläsare ---- */
+  const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+  async function token(force){
+    const own=lsGet(TK);if(own)return own;
+    let t=null;try{t=JSON.parse(lsGet('hassTokens')||'null')}catch(e){}
+    if(!t||!t.refresh_token)return null;
+    if(!force&&t.access_token&&t.expires&&Date.now()<t.expires-60e3)return t.access_token;
+    const body=new URLSearchParams({grant_type:'refresh_token',client_id:t.clientId||(base+'/'),refresh_token:t.refresh_token});
+    const r=await fetch(base+'/auth/token',{method:'POST',body});if(!r.ok)return null;
+    const j=await r.json();t.access_token=j.access_token;t.expires=Date.now()+j.expires_in*1000;t.expires_in=j.expires_in;
+    try{localStorage.setItem('hassTokens',JSON.stringify(t))}catch(e){}
+    return t.access_token}
+  function askToken(msg){
+    const b=$('banner');b.innerHTML='';b.classList.add('on');
+    const p=document.createElement('div');p.style.cssText='display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+    p.innerHTML='<span>'+(msg||'Logga in i Home Assistant i den här webbläsaren (bocka i ”Håll mig inloggad”), eller klistra in en långlivad token:')+'</span>'+
+      '<input id="tkin" type="password" placeholder="Token" style="flex:1;min-width:220px;font:16px Inter;padding:10px;border-radius:10px;border:1px solid #445;background:#111;color:#eee">'+
+      '<button id="tkok" style="font:600 16px Inter;padding:10px 16px;border-radius:10px;border:0;background:#f6c445;color:#111;min-height:44px">Spara</button>'+
+      '<a href="/" style="color:#f6c445;font-weight:600">Logga in i HA</a>';
+    b.appendChild(p);
+    $('tkok').onclick=()=>{const v=$('tkin').value.trim();if(!v)return;try{localStorage.setItem(TK,v)}catch(e){}banner('');connect()}}
+
+  /* ---- websocket ---- */
+  let ws=null,mid=1,waits={},retry=0,pingT=null,devs=[],ents=[],states={},byHid={},ent2={},dimMem={},rT=null,histAt=0;
+  const send=m=>new Promise((res,rej)=>{const id=mid++;m.id=id;waits[id]={res,rej};try{ws.send(JSON.stringify(m))}catch(e){delete waits[id];rej(e)}
+    setTimeout(()=>{if(waits[id]){delete waits[id];rej(new Error('Timeout'))}},20000)});
+
+  async function connect(){
+    if(ws){try{ws.onclose=null;ws.close()}catch(e){}}
+    let tk=null;try{tk=await token(false)}catch(e){}
+    if(!tk){askToken();fresh(false,'Ej inloggad i Home Assistant');set('head','Väntar på Home Assistant…');return}
+    set('fresh',last?'Ansluter…':'Ansluter till Home Assistant…');
+    ws=new WebSocket(wsUrl);let authed=false,triedRefresh=false;
+    ws.onmessage=async ev=>{const m=JSON.parse(ev.data);
+      if(m.type==='auth_required'){ws.send(JSON.stringify({type:'auth',access_token:tk}));return}
+      if(m.type==='auth_invalid'){
+        if(!triedRefresh&&!lsGet(TK)){triedRefresh=true;try{tk=await token(true)}catch(e){tk=null}if(tk){ws.close();return}}
+        if(lsGet(TK))try{localStorage.removeItem(TK)}catch(e){}
+        ws.onclose=null;ws.close();askToken('Home Assistant godkände inte inloggningen. Logga in igen eller klistra in en ny token:');return}
+      if(m.type==='auth_ok'){authed=true;retry=0;banner('');onReady().catch(e=>{fresh(false,'Fel: '+(e.message||e))});return}
+      if(m.type==='pong'||m.type==='result'){const w=waits[m.id];if(w){delete waits[m.id];
+          if(m.type==='pong'||m.success)w.res(m.result);else w.rej(new Error((m.error&&m.error.message)||'fel'))}
+        if(m.type==='pong')beat();return}
+      if(m.type==='event'&&m.event&&m.event.event_type==='state_changed'){const d=m.event.data;
+        if(d.new_state)states[d.entity_id]=d.new_state;else delete states[d.entity_id];
+        if(ent2[d.entity_id]){beat();schedule()}
+        if(d.entity_id===LUNCH)lunch();if(d.entity_id==='calendar.middagar')middag();if(d.entity_id===HEMSE)hems();else if(hemsD&&ent2[d.entity_id]&&ent2[d.entity_id][0].startsWith(PULSEID))hemsPhSoon()}};
+    ws.onclose=()=>{clearInterval(pingT);for(const k in waits){waits[k].rej(new Error('Frånkopplad'));delete waits[k]}
+      $('dot').className='dot warn';
+      const wait=Math.min(30000,2000*Math.pow(2,retry++));
+      set('fresh',(last?'Visar värden från '+new Date(last).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})+' · ':'')+'tappade kontakten, försöker igen…');
+      setTimeout(connect,authed?wait:Math.max(wait,5000))};
+  }
+  const beat=()=>{last=Date.now();fresh(true,'Live · '+new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}))};
+
+  const LUNCH='sensor.skollunch';
+  /* Middagar från HA-kalendern (REST /api/calendars), hämtas vid start, var 30:e min och när kalendern ändras */
+  let midAt=0,midBusy=false;
+  async function middag(){if(midBusy)return;midBusy=true;
+    try{const tk=await token(false);if(!tk)return;
+      const s=new Date();s.setHours(0,0,0,0);const e=new Date(s);e.setDate(s.getDate()+7);
+      const r=await fetch(base+'/api/calendars/calendar.middagar?start='+encodeURIComponent(s.toISOString())+'&end='+encodeURIComponent(e.toISOString()),{headers:{Authorization:'Bearer '+tk}});
+      if(!r.ok)return;const j=await r.json();
+      const ev=j.map(x=>{const st=x.start&&(x.start.date||x.start.dateTime)||'';let sd=st.slice(0,10);
+        if(x.start&&x.start.dateTime){const dt=new Date(x.start.dateTime);sd=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')}
+        const w=/Barnfri vecka/i.test(x.description||'')?'Barnfri vecka':/Barnvecka/i.test(x.description||'')?'Barnvecka':'';
+        return{s:sd,t:x.summary||'',w}});
+      renderMid(ev);save({mid:ev});midAt=Date.now()}catch(err){}finally{midBusy=false}}
+  setInterval(()=>{if(Date.now()-midAt>30*60e3)middag()},60e3);
+  {let lastDay=new Date().getDate();setInterval(()=>{const d=new Date().getDate();if(d!==lastDay){lastDay=d;middag()}},60e3)}
+  async function onReady(){
+    [devs,ents]=await Promise.all([send({type:'config/device_registry/list'}),send({type:'config/entity_registry/list'})]);
+    const st=await send({type:'get_states'});states={};st.forEach(s=>states[s.entity_id]=s);
+    await send({type:'subscribe_events',event_type:'state_changed'});
+    index();build(true);lunch();hems();middag();
+    clearInterval(pingT);pingT=setInterval(()=>send({type:'ping'}).catch(()=>{}),30000);
+    if(Date.now()>histAt)hist();
+  }
+  function index(){byHid={};ent2={};
+    const dn={};devs.forEach(d=>{const h=(d.identifiers||[]).find(i=>i[0]==='homey_hass');if(h)dn[d.id]=d.name_by_user||d.name});
+    ents.forEach(e=>{if(e.platform!=='homey_hass'||!e.unique_id)return;
+      const m=e.unique_id.match(/^homey_hass_([0-9a-f-]{36})_(.+)$/);if(!m)return;
+      const hid=m[1],cap=m[2];const o=byHid[hid]=byHid[hid]||{id:hid,caps:{},hname:dn[e.device_id]};
+      o.caps[cap]=e.entity_id;ent2[e.entity_id]=[hid,cap]})}
+  const N=v=>{if(v===null||v===undefined||v==='unknown'||v==='unavailable'||v==='')return null;
+    if(typeof v==='string'&&/^-?\d+(\.\d+)?$/.test(v.trim()))return +v;return v};
+  function devState(o){const s={};
+    for(const [cap,eid] of Object.entries(o.caps)){const x=states[eid];const dom=eid.split('.')[0];
+      if(!x){continue}
+      const v=x.state,a=x.attributes||{},dead=v==='unavailable'||v==='unknown';
+      if(dom==='light'){s.onoff=dead?null:v==='on';
+        const cm=a.supported_color_modes||[];const dimmable=cm.some(c=>c!=='onoff');
+        if(dimmable){if(a.brightness!=null)dimMem[o.id]=a.brightness/255;s.dim=v==='on'&&a.brightness!=null?a.brightness/255:(dimMem[o.id]??null);if(s.dim===null)s.dim=1}
+        continue}
+      if(dom==='climate'){if(a.temperature!=null)s.target_temperature=a.temperature;
+        if(a.current_temperature!=null&&s.measure_temperature===undefined)s._ct=a.current_temperature;continue}
+      if(dom==='switch'||dom==='binary_sensor'){s[cap]=dead?null:v==='on';continue}
+      if(dom==='lock'){s.locked=dead?null:v==='locked';continue}
+      if(dom==='cover'||dom==='button'||dom==='media_player')continue;
+      s[cap]=N(v);if(BOOLC.includes(cap)&&s[cap]!==null)s[cap]=s[cap]===true||s[cap]===1||/^(true|on|1)$/i.test(String(s[cap]))}
+    if(s._ct!=null&&s.measure_temperature==null)s.measure_temperature=s._ct;delete s._ct;
+    return s}
+  function typeOf(o){const c=o.caps,p=o.id.slice(0,8);
+    if(/^1a1cf0f3/.test(o.id))return'car';if(c.homealarm_state)return'homealarm';if(c.lock)return'lock';
+    if(c.climate&&!/^1a1cf0f3/.test(o.id))return'thermostat';
+    if(TYPE_OVR[p])return TYPE_OVR[p];if(c.light)return'light';
+    if(c.onoff)return'socket';if(c.measure_temperature||c.alarm_motion||c.alarm_contact||c.presence)return'sensor';return'other'}
+  function build(){
+    const list=Object.values(byHid).map(o=>{const z=ZMAP[o.id.slice(0,8)];
+      return{id:o.id,name:z?z[1]:(o.hname||o.id),zone:z?z[0]:'Hem > Digital stuff',type:typeOf(o),state:devState(o)}});
+    render(list);beat();ok();save({list,t:Date.now()})}
+  const ok=()=>{document.querySelectorAll('.stale').forEach(x=>x.classList.remove('stale'))};
+  const schedule=()=>{if(rT)return;rT=setTimeout(()=>{rT=null;build()},800)};
+  kick=()=>build();
+
+  /* ===== SELMA-fliken: läser sensor.selma (skickas från Homey var 30:e s). SELMA = Smart ELstyrning Med Automatik, hette tidigare Egen HEMS ===== */
+  const HEMSE='sensor.selma';
+  const MODE={charge:'Ladda',chargesolar:'Ladda sol',selfconsumption:'Täck huset',export:'Sälj',pause:'Paus',sellsolar:'Sälj sol'};
+  let hemsT=0;
+  /* faser: läses live från Pulse i Home Assistant; värdena från Homey (var 30:e s) är reserv */
+  const PULSEID='b36cd4ec';let hemsD=null,phT=0,phTimer=null;
+  const pulseEnt=i=>{const o=Object.values(byHid).find(o=>o.id.startsWith(PULSEID));return o&&o.caps['measure_current.L'+i]};
+  function hemsPh(d){if(d)hemsD=d;d=hemsD;if(!d)return;
+    const L=[1,2,3].map(i=>{const e=pulseEnt(i);const st=e&&states[e];const x=st?parseFloat(st.state):NaN;
+      return isFinite(x)?Math.abs(x):(Array.isArray(d.L)&&num(d.L[i-1])?d.L[i-1]:null)});
+    html('hph',[0,1,2].map(i=>{const a=L[i];const w=num(a)?Math.min(100,a/20*100):0;
+      const c=!num(a)?'':a>16?'o':a>15?'w':'';
+      return `<div class="ph"><b>L${i+1}</b><div class="phbar"><i class="${c}" style="width:${w}%"></i><u style="left:${16/20*100}%"></u></div><span>${num(a)?nf(a,1)+' A':'–'}</span></div>`}).join(''));
+    const mx=Math.max(...L.filter(num)),fr=isFinite(mx)?Math.max(0,16-mx):d.v&&d.v['ledig ström'],al=d.v&&d.v['tillåten laddeffekt'];
+    set('hph2',(num(fr)?'Ledig ström '+nf(fr,1)+' A':'')+(num(al)?' · batteriet får ladda '+P(al):'')+' · streck = 16 A');
+    phT=Date.now()}
+  const hemsPhSoon=()=>{if(phTimer)return;phTimer=setTimeout(()=>{phTimer=null;hemsPh()},Math.max(0,1000-(Date.now()-phT)))};
+  function hems(){const s=states[HEMSE];if(!s)return;let d=(s.attributes||{}).d;
+    if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){return}}
+    if(!d||!d.v)return;hemsT=d.t||0;const v=d.v;pxSet(d);
+    const ex=String(v['utförare']||''),st=ex.split(' ')[0]||'–';
+    const man=String(v['manuellt läge']||'').trim();
+    const sEl=$('hstat');sEl.textContent=man?'MANUELLT':st;
+    sEl.className='hstat '+(man?'bad':/TORR/.test(st)?'dry':/SKARP|LIVE/.test(st)?'live':/RESERV|FEL|NÖD/.test(st)?'bad':'');
+    hage();
+    const m=v['läge'];set('hmode',MODE[m]||m||'–');
+    const pw=v['effekt'];set('hmode2',num(pw)&&pw>0?(m==='selfconsumption'?'ca '+P(pw)+' förväntat':P(pw)):'');
+    const mx=x=>String(x).replace(/Egenförbrukning 8(?:[.,]0)? kW/g,'Max egenförbrukning');
+    const cmd=mx(v['kommando']||'–');const ci=cmd.indexOf(' – ');
+    set('hcmd',ci>0?cmd.slice(0,ci):cmd);set('hcmd2',ci>0?cmd.slice(ci+3):'');
+    set('hsoc',num(d.soc)?Math.round(d.soc)+' %':'–');
+    {const f=$('hbfill');if(f){const v2=num(d.soc)?Math.max(0,Math.min(100,d.soc)):0;f.style.width=v2+'%';f.className='fill'+(v2<=10?' crit':v2<=25?' low':'')}}
+    const bw=num(d.batW)?d.batW:v['batterieffekt'];
+    set('hbat',num(bw)?(Math.abs(bw)<50?'står still':(bw>0?'laddar ':'laddar ur ')+P(bw)):'');
+    const sv=v['besparing'];set('hsave',num(sv)?nf(sv,2)+' kr':'–');
+    hemsPh(d);
+    const n=d.olN||0;set('hol',n?n+(n===1?' överlast':' överlaster'):'Inga överlaster');
+    set('hol2',(d.peaks?d.peaks+' korta toppar under 19 A · ':'')+'överlast = över 16 A i mer än 5 s, eller över 19 A');
+    const hm=t=>new Date(t).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
+    html('holist',(d.ol||[]).slice(-5).reverse().map(o=>`<li>${hm(o.t)} · L${o.ph} ${nf(o.a,1)} A${num(o.s)?' i '+o.s+' s':''}</li>`).join(''));
+    const now=new Date(),cur=now.getHours()*60+now.getMinutes();
+    const toMin=x=>{const p=String(x).split(':');return +p[0]*60+ +p[1]};
+    const rows=String(v['plan']||'').split('\n').filter(Boolean).map(l=>{const m2=l.match(/^(~?)(\d\d:\d\d)–(\d\d:\d\d)\s+(.*?)(?:\s+→(\d+%))?$/);
+      if(!m2)return `<li><span class="tm"></span><span>${esc(l)}</span><span></span></li>`;
+      const a=toMin(m2[2]),b=toMin(m2[3]);const on=a<=b?(cur>=a&&cur<b):(cur>=a||cur<b);
+      return `<li class="${on?'now':''}"><span class="tm">${m2[1]}${m2[2]}–${m2[3]}</span><span>${esc(m2[4])}</span><span class="soc">${m2[5]||''}</span></li>`});
+    html('hplan',rows.length?rows.join(''):'<li>Ingen plan</li>');
+    html('hfoot',[v['status'],v['säkringsvakt'],mx(ex)].filter(Boolean).map(x=>esc(x)).join('<br>'));
+  }
+
+  /* ===== Elpriskurva (Hem): kvartspriser idag + imorgon från SELMA-sändaren (d.pr) =====
+     Pris = (spot + 0,36 nät + 0,36 skatt + 0,10 påslag) × 1,25 moms, i öre. Dra med fingret för att se varje kvart. */
+  let pxData=null,pxSel=null,pxDrag=false,pxMoved=false,pxRt=null;
+  const pxOre=v=>(v+0.36+0.36+0.10)*1.25*100;
+  function pxSet(d){if(!d||!d.pr||!Array.isArray(d.pr.v)||!d.pr.v.length)return;
+    pxData={t0:d.pr.t0,v:d.pr.v.map(x=>x==null?null:pxOre(x))};pxDraw();pxInfoCalc()}
+  function pxInfoCalc(){if(!pxData)return;const Q=900e3,vals=pxData.v,ok=vals.filter(x=>x!=null);if(!ok.length)return;
+    const srt=[...ok].sort((a,b)=>a-b),q=p=>srt[Math.min(srt.length-1,Math.floor(srt.length*p))];
+    const now=Date.now(),i0=Math.floor((now-pxData.t0)/Q);
+    const up=[];for(let i=Math.max(0,i0);i<vals.length&&i<i0+96;i++)if(vals[i]!=null)up.push([i,vals[i]]);
+    const hm=i=>new Date(pxData.t0+i*Q).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
+    const byP=[...up].sort((a,b)=>a[1]-b[1]);
+    window.pxInfo={now:i0>=0&&i0<vals.length?vals[i0]:null,min:srt[0],max:srt[srt.length-1],p30:q(0.3),p70:q(0.7),
+      cheap:byP.slice(0,3).map(x=>hm(x[0])),exp:byP.slice(-3).reverse().map(x=>hm(x[0]))};
+    if(typeof priceUI==='function')priceUI()}
+  function pxDraw(){const svg=$('pxsvg');if(!svg||!pxData)return;
+    const W=svg.clientWidth||600,H=230,L=46,R=8,T=26,B=26,Q=900e3;
+    const vals=pxData.v,n=vals.length,ok=vals.filter(x=>x!=null);if(!ok.length)return;
+    const d0=new Date(pxData.t0);d0.setHours(0,0,0,0);const start=d0.getTime(),end=start+2*864e5;
+    const X=t=>L+(t-start)/(end-start)*(W-L-R);
+    const mx=Math.max(...ok),mn=Math.min(...ok);
+    const step=mx-mn>250?100:50;const lo=Math.max(0,Math.floor(mn/step)*step-step*0),hi=Math.ceil(mx/step)*step+(mx%step===0?step:0);
+    const Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+    const sorted=[...ok].sort((a,b)=>a-b),thr=sorted[Math.floor(sorted.length*0.7)];
+    const thrY=Math.max(T,Math.min(H-B,Y(thr)));const gp=((thrY-T)/(H-T-B)*100).toFixed(1);
+    let g='';for(let v=lo;v<=hi+1e-6;v+=step){const y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#243037"/><text x="${L-8}" y="${y+4}" text-anchor="end">${Math.round(v)}</text>`}
+    const mid=X(start+864e5);g+=`<line x1="${mid}" x2="${mid}" y1="${T}" y2="${H-B}" stroke="#2f3d44"/>`;
+    g+=`<text class="day" x="${X(start+432e5)}" y="${T-10}" text-anchor="middle">Idag</text><text class="day" x="${X(start+1296e5)}" y="${T-10}" text-anchor="middle">Imorgon</text>`;
+    for(const h of [12,24,36]){const x=X(start+h*36e5);g+=`<line x1="${x}" x2="${x}" y1="${H-B}" y2="${H-B+5}" stroke="#4a5a61"/><text x="${x}" y="${H-6}" text-anchor="middle">${h===24?'00:00':'12:00'}</text>`}
+    let dl='',first=true,lastX=0,firstX=0;
+    for(let i=0;i<n;i++){const v=vals[i];if(v==null){first=true;continue}const t=pxData.t0+i*Q,x1=X(t),x2=X(t+Q),y=Y(v);
+      if(first){dl+=`M${x1.toFixed(1)},${y.toFixed(1)}`;if(!firstX)firstX=x1;first=false}else dl+=`L${x1.toFixed(1)},${y.toFixed(1)}`;dl+=`L${x2.toFixed(1)},${y.toFixed(1)}`;lastX=x2}
+    const area=dl+`L${lastX.toFixed(1)},${H-B}L${firstX.toFixed(1)},${H-B}Z`;
+    const now=Date.now(),idx=Math.floor((now-pxData.t0)/Q);const sel=pxSel!=null?pxSel:idx;
+    let dot='';if(sel>=0&&sel<n&&vals[sel]!=null){const x=X(pxData.t0+sel*Q+Q/2),y=Y(vals[sel]);
+      dot=`<line x1="${x}" x2="${x}" y1="${y}" y2="${H-B}" stroke="#55d6a6" stroke-opacity=".35"/><circle cx="${x}" cy="${y}" r="13" fill="#55d6a6" fill-opacity=".22"/><circle cx="${x}" cy="${y}" r="7" fill="#2fd4b0" stroke="#0e1316" stroke-width="3"/>`}
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    svg.innerHTML=`<defs><linearGradient id="pxl" gradientUnits="userSpaceOnUse" x1="0" y1="${T}" x2="0" y2="${H-B}"><stop offset="${gp}%" stop-color="#ff8a3d"/><stop offset="${gp}%" stop-color="#2fd4b0"/></linearGradient>
+      <linearGradient id="pxa" gradientUnits="userSpaceOnUse" x1="0" y1="${T}" x2="0" y2="${H-B}"><stop offset="0%" stop-color="#ff8a3d" stop-opacity=".35"/><stop offset="${gp}%" stop-color="#ff8a3d" stop-opacity=".25"/><stop offset="${gp}%" stop-color="#2fd4b0" stop-opacity=".18"/><stop offset="100%" stop-color="#2fd4b0" stop-opacity=".02"/></linearGradient></defs>
+      ${g}<path d="${area}" fill="url(#pxa)"/><path d="${dl}" fill="none" stroke="url(#pxl)" stroke-width="3" stroke-linejoin="round"/>${dot}`;
+    if(sel>=0&&sel<n&&vals[sel]!=null){const t=new Date(pxData.t0+sel*Q),hm=t.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
+      const today=new Date().toDateString()===t.toDateString();
+      set('pxv',Math.round(vals[sel])+' öre');set('pxt',(pxSel!=null?(today?'idag ':'imorgon ')+hm:'just nu')+' · inkl. nät, skatt, påslag och moms')}
+    pxData.X=X;pxData.start=start;pxData.W=W;pxData.L=L;pxData.R=R}
+  {const w=$('pxwrap'),card=$('c-emini');
+    if(w&&card){let sx=0,sy=0;
+      const pick=e=>{if(!pxData||!pxData.X)return;const r=w.getBoundingClientRect(),x=e.clientX-r.left;
+        const frac=(x-pxData.L)/(pxData.W-pxData.L-pxData.R);const t=pxData.start+frac*2*864e5;
+        const i=Math.floor((t-pxData.t0)/900e3);if(i>=0&&i<pxData.v.length&&pxData.v[i]!=null){pxSel=i;pxDraw()}};
+      w.addEventListener('pointerdown',e=>{pxDrag=true;pxMoved=false;sx=e.clientX;sy=e.clientY});
+      w.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!pxDrag){pick(e);return}
+        if(!pxDrag)return;if(!pxMoved&&Math.abs(e.clientX-sx)>6&&Math.abs(e.clientX-sx)>Math.abs(e.clientY-sy))pxMoved=true;if(pxMoved)pick(e)});
+      const endDrag=()=>{pxDrag=false;if(pxMoved){clearTimeout(pxRt);pxRt=setTimeout(()=>{pxSel=null;pxDraw()},4000)}};
+      w.addEventListener('pointerup',endDrag);w.addEventListener('pointercancel',()=>{pxDrag=false});
+      w.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){pxSel=null;pxDraw()}});
+      card.addEventListener('click',e=>{if(pxMoved){e.preventDefault();pxMoved=false}});}}
+  setInterval(()=>{if(pxSel==null)pxDraw();pxInfoCalc()},60e3);
+  window.addEventListener('resize',()=>pxDraw());window.addEventListener('hashchange',()=>setTimeout(pxDraw,60));
+  function hage(){if(!hemsT)return;const s=Math.round((Date.now()-hemsT)/1000);
+    set('hage',s<90?'uppdaterad för '+s+' s sedan':'⚠ ingen ny data på '+Math.round(s/60)+' min')}
+  setInterval(hage,5000);
+  {const rb=$('hreload');if(rb)rb.onclick=()=>{rb.textContent='…';location.reload()}}
+
+  function lunch(){const s=states[LUNCH];if(!s)return;const a=s.attributes||{};
+    const str=v=>v==null?null:(typeof v==='string'?v:JSON.stringify(v));
+    const lv=[{id:VID.idag,value:str(a.idag)},{id:VID.nasta,value:str(a.nasta)},{id:VID.dag3,value:str(a.dag3)}];renderLunch(lv);save({lunch:lv})}
+
+  async function hist(){histAt=Date.now()+10*60e3;
+    const eid=k=>{const [p,cap]=ENT.hist[k];const o=Object.values(byHid).find(o=>o.id.startsWith(p));return o&&o.caps[cap]};
+    const ids={};for(const k of Object.keys(ENT.hist)){const e=eid(k);if(e)ids[k]=e}
+    try{const r=await send({type:'history/history_during_period',start_time:new Date(Date.now()-864e5).toISOString(),
+        entity_ids:Object.values(ids),minimal_response:true,no_attributes:true,significant_changes_only:false});
+      for(const [k,e] of Object.entries(ids)){const a=r[e]||[];
+        series[k]=a.map(p=>({t:p.lu?p.lu*1000:Date.parse(p.last_updated||p.last_changed),v:N(p.s!==undefined?p.s:p.state)})).filter(p=>num(p.v)&&num(p.t)).map(p=>({t:p.t,v:p.v}))}
+      draw();save({series,st:Date.now()})}catch(e){}}
+  setInterval(()=>{if(ws&&ws.readyState===1&&Date.now()>histAt)hist()},60e3);
+
+  /* ---- styra ---- */
+  haCall=(id,cap,v)=>{const o=byHid[id];if(!o)return Promise.reject(new Error('okänd enhet'));const c=o.caps;
+    let msg;
+    if(cap==='dim'&&c.light)msg={domain:'light',service:'turn_on',service_data:{brightness_pct:Math.max(1,Math.round(v*100))},target:{entity_id:c.light}};
+    else if(cap==='onoff'&&c.light)msg={domain:'light',service:v?'turn_on':'turn_off',target:{entity_id:c.light}};
+    else if(cap==='onoff'&&c.onoff)msg={domain:'switch',service:v?'turn_on':'turn_off',target:{entity_id:c.onoff}};
+    else if(cap==='target_temperature'&&c.climate)msg={domain:'climate',service:'set_temperature',service_data:{temperature:v},target:{entity_id:c.climate}};
+    if(!msg)return Promise.reject(new Error('stöds inte'));
+    return send(Object.assign({type:'call_service'},msg))};
+
+  set('rate','Live från Home Assistant');
+  connect();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!ws||ws.readyState>1))connect()});
+})();
+}
+</script>
+</body>
+</html>
