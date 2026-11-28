@@ -1002,7 +1002,7 @@ let haCall=null;
   function hage(){if(!hemsT)return;const s=Math.round((Date.now()-hemsT)/1000);
     set('hage',s<90?'uppdaterad för '+s+' s sedan':'⚠ ingen ny data på '+Math.round(s/60)+' min')}
   setInterval(hage,5000);
-  {const rb=$('hreload');if(rb)rb.onclick=()=>{rb.textContent='…';location.reload()}}
+  {const rb=$('hreload');if(rb)rb.onclick=()=>{rb.textContent='…';location.replace(location.pathname+'?v='+Date.now()+location.hash)}}
 
   function lunch(){const s=states[LUNCH];if(!s)return;const a=s.attributes||{};
     const str=v=>v==null?null:(typeof v==='string'?v:JSON.stringify(v));
