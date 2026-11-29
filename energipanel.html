@@ -192,7 +192,30 @@ body{font-family:Inter,system-ui,sans-serif}
 @media(max-width:560px){.hemgrid{grid-template-columns:minmax(0,1fr)}.estats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* ===== SELMA-fliken ===== */
-#pg-selma:not([hidden]){display:grid;gap:18px}
+#pg-selma:not([hidden]){display:block}
+.slay{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px;align-items:start}
+.snav{position:sticky;top:12px;display:flex;flex-direction:column;gap:4px;background:#121719;border:1px solid #20292d;border-radius:16px;padding:10px}
+.snav a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;color:#b8c2be;text-decoration:none;font-size:15px}
+.snav a svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.snav a.on{background:#1f2b2f;color:#fff}.snav a.on svg{color:#9fe6cf}
+.smain{display:grid;gap:18px;min-width:0}
+.sp{display:grid;gap:18px}.sp[hidden]{display:none}
+.skpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.skpi .v{font:600 28px/1.1 var(--mono);margin-top:8px}.skpi .s{color:var(--mute);font-size:13px;margin-top:6px;line-height:1.35}
+.stbl{width:100%;border-collapse:collapse;font-size:14px}
+.stbl th{text-align:left;color:var(--mute);font-weight:500;font-size:12px;letter-spacing:.04em;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid #243035}
+.stbl td{padding:8px;border-bottom:1px solid #1d262a;vertical-align:top}.stbl td.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+.stbl tr.now td{background:#1a2528}.stbl tr.now td:first-child{box-shadow:inset 3px 0 0 #2fd4b0}
+.stbl .hint{display:block;color:var(--mute);font-size:12px;margin-top:2px;line-height:1.3}
+.sgrp{color:#9fe6cf;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:4px 0 6px}
+.mdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.schart{width:100%;display:block;overflow:visible}.schart text{font:12px Inter,sans-serif;fill:var(--mute)}
+.slegend{display:flex;flex-wrap:wrap;gap:14px;color:var(--mute);font-size:12px;margin-top:8px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
+.flow>div{background:#161d20;border:1px solid #233035;border-radius:14px;padding:12px 14px}
+.flow .fl{color:var(--mute);font-size:12px;letter-spacing:.05em;text-transform:uppercase}.flow .fv{font:600 24px/1.2 var(--mono);margin-top:6px}.flow .fs{color:var(--mute);font-size:13px;margin-top:4px}
+.sempty{color:var(--mute);font-size:14px;padding:10px 0}
+@media (max-width:820px){.slay{grid-template-columns:1fr}.snav{position:static;flex-direction:row;overflow-x:auto;padding:6px}.snav a{white-space:nowrap;padding:9px 11px}.skpi,.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .hgrid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);gap:18px}
 .hzst{display:inline-block;margin-top:10px;font:600 13px/1 Inter,sans-serif;padding:6px 10px;border-radius:99px;background:#26323a;color:var(--mute)}
@@ -383,10 +406,27 @@ body{font-family:Inter,system-ui,sans-serif}
   </div>
 
   <div class="page" id="pg-selma" hidden>
+  <div class="slay">
+    <nav class="snav" id="snav">
+      <a href="#selma/oversikt" data-s="oversikt"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Översikt</span></a>
+      <a href="#selma/besparingar" data-s="besparingar"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span>Besparingar</span></a>
+      <a href="#selma/plan" data-s="plan"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Plan</span></a>
+      <a href="#selma/historik" data-s="historik"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Historik</span></a>
+      <a href="#selma/sakring" data-s="sakring"><svg viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></svg><span>Säkring</span></a>
+      <a href="#selma/bil" data-s="bil"><svg viewBox="0 0 24 24"><path d="M5 16l1.5-5h11l1.5 5M4 16h16v3H4zM7 19v2M17 19v2"/><circle cx="8" cy="16" r=".5"/><circle cx="16" cy="16" r=".5"/></svg><span>Bil</span></a>
+      <a href="#selma/installningar" data-s="installningar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Inställningar</span></a>
+    </nav>
+    <div class="smain">
     <div class="hrow rtop">
       <h1 class="head" id="hhead">SELMA</h1>
       <div class="chips"><span class="hstat" id="hstat">–</span><span class="note" id="hage"></span></div>
     </div>
+      <section class="sp" data-s="oversikt">
+      <div class="card"><div class="hrow"><h2>Energiflöde just nu</h2><span class="note" id="flage"></span></div>
+        <div class="flow"><div><div class="fl">Sol</div><div class="fv" id="fsol">–</div><div class="fs" id="fsol2"></div></div>
+        <div><div class="fl">Batteri</div><div class="fv" id="fbat">–</div><div class="fs" id="fbat2"></div></div>
+        <div><div class="fl">Huset</div><div class="fv" id="fhus">–</div><div class="fs" id="fhus2"></div></div>
+        <div><div class="fl">Nätet</div><div class="fv" id="fnat">–</div><div class="fs" id="fnat2"></div></div></div></div>
     <div class="hgrid">
       <div class="card"><h2>Planeraren vill</h2><div class="hbig" id="hmode">–</div><div class="hsub" id="hmode2"></div></div>
       <div class="card"><h2>Utföraren</h2><div class="hbig" id="hcmd">–</div><div class="hsub" id="hcmd2"></div></div>
@@ -400,6 +440,63 @@ body{font-family:Inter,system-ui,sans-serif}
     </div>
     <div class="card"><h2>Plan</h2><ul class="plan" id="hplan"><li>–</li></ul></div>
     <div class="card hfoot" id="hfoot"></div>
+      </section>
+      <section class="sp" data-s="besparingar" hidden>
+        <div class="skpi">
+          <div class="card"><h2>Senaste 7 dygnen</h2><div class="v" id="sv7">–</div><div class="s" id="sv7s"></div></div>
+          <div class="card"><h2>Snitt per dygn</h2><div class="v" id="svavg">–</div><div class="s">efter slitage, hela dygn</div></div>
+          <div class="card"><h2>Igår</h2><div class="v" id="svy">–</div><div class="s" id="svys"></div></div>
+          <div class="card"><h2>SELMA beräknar</h2><div class="v" id="svplan">–</div><div class="s">besparing kommande dygn med SELMA:s plan</div></div>
+        </div>
+        <div class="card"><h2>Batteriets värde per dygn</h2><svg class="schart" id="svchart" height="220"></svg>
+          <div class="slegend"><span><i class="mdot" style="background:#55d6a6"></i>värde efter slitage</span><span><i class="mdot" style="background:#ff8a6b"></i>förlust</span></div>
+          <div class="hsub" style="margin-top:10px">Batteriet styrs fortfarande av HEMS. Värde = urladdat × köppris − laddat × köppris (säljpris vid solöverskott) + förändring i lagrad energi, minus slitage 0,25 kr/kWh.</div></div>
+        <div class="card"><h2>Per dygn</h2><table class="stbl"><thead><tr><th>Dag</th><th class="n">Laddat</th><th class="n">Urladdat</th><th class="n">Laddnivå</th><th class="n">Värde</th><th class="n">Slitage</th><th class="n">Netto</th></tr></thead><tbody id="svtbl"></tbody></table></div>
+      </section>
+      <section class="sp" data-s="plan" hidden>
+        <div class="card"><div class="hrow"><h2>SELMA:s plan</h2><span class="note" id="plnote"></span></div>
+          <table class="stbl"><thead><tr><th>Tid</th><th>Läge</th><th class="n">Effekt</th><th class="n">Batteri efter</th><th class="n">Snittpris</th></tr></thead><tbody id="pltbl"></tbody></table>
+          <div class="hsub" style="margin-top:10px">~ = morgondagens priser är uppskattade (publiceras ca 13:00). Snittpris inkl. nät, skatt, påslag och moms.</div></div>
+      </section>
+      <section class="sp" data-s="historik" hidden>
+        <div class="skpi">
+          <div class="card"><h2>Samma läge som HEMS</h2><div class="v" id="hiagree">–</div><div class="s">senaste 24 h</div></div>
+          <div class="card"><h2>Kommandon</h2><div class="v" id="hicmd">–</div><div class="s" id="hicmds"></div></div>
+          <div class="card"><h2>Laddnivå</h2><div class="v" id="hisoc">–</div><div class="s" id="hisocs"></div></div>
+          <div class="card"><h2>Förbrukning</h2><div class="v" id="hiload">–</div><div class="s">snitt senaste 24 h</div></div>
+        </div>
+        <div class="card"><h2>Senaste 24 timmarna</h2><svg class="schart" id="hichart" height="260"></svg><div class="slegend" id="hileg"></div></div>
+        <div class="card"><h2>Utförarens kommandon (torrkörning)</h2><table class="stbl"><thead><tr><th>Tid</th><th>Kommando</th><th>Varför</th></tr></thead><tbody id="hitbl"></tbody></table></div>
+      </section>
+      <section class="sp" data-s="sakring" hidden>
+        <div class="skpi">
+          <div class="card"><h2>Överlaster 24 h</h2><div class="v" id="sk24">–</div><div class="s">över 16 A i mer än 5 s, eller över 19 A</div></div>
+          <div class="card"><h2>Korta toppar 24 h</h2><div class="v" id="skpk">–</div><div class="s">16–19 A, ok</div></div>
+          <div class="card"><h2>Högsta 24 h</h2><div class="v" id="skmax">–</div><div class="s" id="skmaxs"></div></div>
+          <div class="card"><h2>Pulse mäter</h2><div class="v" id="skgap">–</div><div class="s">ungefär så ofta</div></div>
+        </div>
+        <div class="card"><h2>Högsta ström per timme, 48 h</h2><svg class="schart" id="skchart" height="250"></svg>
+          <div class="slegend"><span><i class="mdot" style="background:#5aa9ff"></i>L1</span><span><i class="mdot" style="background:#f6c445"></i>L2</span><span><i class="mdot" style="background:#c58cff"></i>L3</span><span>streck = 16 A</span></div></div>
+        <div class="card"><h2>Överlaster</h2><table class="stbl"><thead><tr><th>Tid</th><th>Fas</th><th class="n">Max</th><th class="n">Längd</th><th>Typ</th></tr></thead><tbody id="sktbl"></tbody></table></div>
+      </section>
+      <section class="sp" data-s="bil" hidden>
+        <div class="skpi">
+          <div class="card"><h2>Senaste 30 dygnen</h2><div class="v" id="b30">–</div><div class="s" id="b30s"></div></div>
+          <div class="card"><h2>Kostnad</h2><div class="v" id="bkr">–</div><div class="s" id="bkrs"></div></div>
+          <div class="card"><h2>Polestar 2</h2><div class="v" id="bps">–</div><div class="s" id="bpss"></div></div>
+          <div class="card"><h2>Explorer</h2><div class="v" id="bex">–</div><div class="s" id="bexs"></div></div>
+        </div>
+        <div class="card"><h2>När ni brukar ladda (vardagar)</h2><svg class="schart" id="bchart" height="190"></svg><div class="hsub">Andel av vardagarna som bilen laddar respektive timme.</div></div>
+        <div class="card"><h2>Laddningar</h2><table class="stbl"><thead><tr><th>Start</th><th>Bil</th><th class="n">kWh</th><th class="n">Kostnad</th><th class="n">kr/kWh</th><th class="n">Batteri</th></tr></thead><tbody id="btbl"></tbody></table>
+          <div class="hsub" style="margin-top:10px">Bil gissas: Polestar-appen säger inkopplad eller 3-fas, annars Explorer. Kostnad = kWh × (spot + 0,36 + 0,36 + 0,10) × moms.</div></div>
+      </section>
+      <section class="sp" data-s="installningar" hidden>
+        <div class="card"><div class="hrow"><h2>Inställningar</h2><span class="note" id="cfgver"></span></div>
+          <div class="hsub">Visas bara – ändras i SELMA:s skript i Homey. Läses direkt ur motorn och utföraren var 5:e minut.</div></div>
+        <div id="cfgbox"></div>
+      </section>
+    </div>
+  </div>
   </div>
 
   <div class="note">Data från Homey: Huawei Solar, HEMS, Kvartspris, Tibber Pulse, Zaptec och Polestar. <span id="rate">Uppdateras var 30:e sekund</span>, graferna var 10:e minut.</div>
@@ -624,11 +721,12 @@ function renderLunch(vars){const by={};(vars||[]).forEach(v=>by[v.id]=v.value);
   const b3=$('l3box'),v3=by[VID.dag3];if(b3){b3.hidden=!v3||v3==='null';if(!b3.hidden)lunchOne(v3,'l3','l3h','Dag3')}}
 
 /* ---------- sidor ---------- */
-const showPage=f=>{let h=(location.hash||'#hem').slice(1);if(h==='hems')h='selma';const p=typeof f==='string'?f:(['energi','rummen','selma'].includes(h)?h:'hem');
+const showPage=f=>{let h=(location.hash||'#hem').slice(1);const sub=h.split('/')[1]||'';h=h.split('/')[0];if(h==='hems')h='selma';const p=typeof f==='string'?f:(['energi','rummen','selma'].includes(h)?h:'hem');
   document.querySelectorAll('.page').forEach(x=>x.hidden=x.id!=='pg-'+p);
   document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
   $('wx').style.visibility=p==='hem'?'hidden':'';
-  if(p==='energi')draw()};
+  if(p==='energi')draw();
+  if(p==='selma'&&typeof window.selmaSub==='function')window.selmaSub(sub)};
 window.addEventListener('hashchange',showPage);
 /* tillbaka till startsidan efter 5 minuter utan beröring */
 let lastTouch=Date.now();
@@ -910,7 +1008,7 @@ let haCall=null;
   const hemsPhSoon=()=>{if(phTimer)return;phTimer=setTimeout(()=>{phTimer=null;hemsPh()},Math.max(0,1000-(Date.now()-phT)))};
   function hems(){const s=states[HEMSE];if(!s)return;let d=(s.attributes||{}).d;
     if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){return}}
-    if(!d||!d.v)return;hemsT=d.t||0;const v=d.v;pxSet(d);
+    if(!d||!d.v)return;hemsT=d.t||0;const v=d.v;pxSet(d);if(d.h)selH_set(d.h);setTimeout(()=>{if(selSub==='plan'||selSub==='besparingar')selRender()},0);
     const ex=String(v['utförare']||''),st=ex.split(' ')[0]||'–';
     const man=String(v['manuellt läge']||'').trim();
     const sEl=$('hstat');sEl.textContent=man?'MANUELLT':st;
@@ -999,6 +1097,124 @@ let haCall=null;
       card.addEventListener('click',e=>{if(pxMoved){e.preventDefault();pxMoved=false}});}}
   setInterval(()=>{if(pxSel==null)pxDraw();pxInfoCalc()},60e3);
   window.addEventListener('resize',()=>pxDraw());window.addEventListener('hashchange',()=>setTimeout(pxDraw,60));
+
+  /* ===================== SELMA-undersidor (29 nov) =====================
+     Data: d.h från sändaren i Homey (var 5:e min, sparas i webbläsaren mellan sändningarna). Allt är visning – inget styrs. */
+  const MCOL={charge:'#5aa9ff',chargesolar:'#f6c445',selfconsumption:'#55d6a6',export:'#ff8a6b',sellsolar:'#e0a44a',pause:'#3d4a50'};
+  const HK='energipanel.selmah';let selH=null;try{selH=JSON.parse(localStorage.getItem(HK)||'null')}catch(e){}
+  let selSub='oversikt';try{selSub=localStorage.getItem('energipanel.selmasub')||'oversikt'}catch(e){}
+  const tm=t=>new Date(t).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
+  const dshort=t=>{const d=new Date(t);return ['sön','mån','tis','ons','tor','fre','lör'][d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)};
+  const kr=x=>num(x)?(x<0?'−':'')+nf(Math.abs(x),x!==0&&Math.abs(x)<10?1:0)+' kr':'–';
+  const capv=(pre,c)=>{const o=Object.values(byHid).find(o=>o.id.startsWith(pre));const e=o&&o.caps[c];const st=e&&states[e];const x=st?parseFloat(st.state):NaN;return isFinite(x)?x:null};
+  window.selmaSub=sub=>{if(sub)selSub=sub;if(!$('snav'))return;
+    if(!document.querySelector('.sp[data-s="'+selSub+'"]'))selSub='oversikt';
+    try{localStorage.setItem('energipanel.selmasub',selSub)}catch(e){}
+    document.querySelectorAll('#snav a').forEach(a=>a.classList.toggle('on',a.dataset.s===selSub));
+    document.querySelectorAll('.sp').forEach(x=>x.hidden=x.dataset.s!==selSub);
+    selRender()};
+  function selH_set(h){if(!h||h.err||!h.t)return;selH=h;try{localStorage.setItem(HK,JSON.stringify(h))}catch(e){}selRender()}
+  function selRender(){if($('pg-selma').hidden)return;
+    try{if(selSub==='oversikt')flowUI();else if(selSub==='plan')planUI();else if(!selH){document.querySelectorAll('.sp:not([hidden])').forEach(x=>{if(!x.querySelector('.sempty'))x.insertAdjacentHTML('afterbegin','<div class="card sempty">Väntar på data från SELMA (skickas var 5:e minut)…</div>')})}
+      else{document.querySelectorAll('.sp .sempty').forEach(x=>x.remove());({besparingar:savUI,historik:histUI,sakring:fuseUI,bil:carUI,installningar:cfgUI}[selSub]||(()=>{}))()}}catch(e){console.warn('SELMA-sida',e)}}
+  /* --- små diagram --- */
+  function svgW(el){return el.clientWidth||el.parentNode.clientWidth||700}
+  function bars(el,items,o){if(!el)return;const W=svgW(el),H=+el.getAttribute('height'),L=o.L||44,R=8,T=12,B=26;
+    const vals=items.map(x=>x.v).filter(num);let mn=Math.min(0,...vals),mx=Math.max(o.min||0,...vals);if(o.max)mx=Math.max(mx,o.max);if(mx===mn)mx=mn+1;
+    const st=o.step||niceStep((mx-mn)/4);mn=Math.floor(mn/st)*st;mx=Math.ceil(mx/st)*st;
+    const Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B),bw=(W-L-R)/items.length;let g='';
+    for(let v=mn;v<=mx+1e-9;v+=st){const y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${Math.abs(v)<1e-9?'#3a474d':'#20292d'}"/><text x="${L-6}" y="${y+4}" text-anchor="end">${o.fmt?o.fmt(v):Math.round(v)}</text>`}
+    if(o.line!=null){const y=Y(o.line);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#ff8a6b" stroke-dasharray="4 4"/>`}
+    items.forEach((x,i)=>{if(!num(x.v))return;const y0=Y(0),y=Y(x.v),h=Math.abs(y-y0);g+=`<rect x="${(L+i*bw+bw*0.15).toFixed(1)}" y="${Math.min(y,y0).toFixed(1)}" width="${(bw*0.7).toFixed(1)}" height="${Math.max(1,h).toFixed(1)}" rx="3" fill="${x.c||'#55d6a6'}"/>`;
+      if(x.l&&(items.length<=12||i%Math.ceil(items.length/12)===0))g+=`<text x="${(L+i*bw+bw/2).toFixed(1)}" y="${H-6}" text-anchor="middle">${x.l}</text>`});
+    el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.innerHTML=g}
+  function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r||1))),f=r/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
+  /* --- Översikt: energiflöde --- */
+  function flowUI(){const sol=capv('3fee6845','measure_power'),hus=capv('3fee6845','house_consumption'),bp=capv('fb2f3006','charge_power'),soc=capv('fb2f3006','measure_battery'),nat=capv('b36cd4ec','measure_power'),bil=capv('e79b0468','measure_power');
+    set('fsol',P(sol));set('fsol2',num(sol)&&sol>30?'producerar':'ingen sol just nu');
+    set('fbat',P(bp));set('fbat2',(num(bp)?(bp>50?'laddar':bp<-50?'laddar ur':'står still'):'')+(num(soc)?' · '+Math.round(soc)+' %':''));
+    set('fhus',P(hus));set('fhus2',num(bil)&&bil>500?'varav bil '+P(bil):'förbrukning');
+    set('fnat',P(nat));set('fnat2',num(nat)?(nat>50?'köper':nat<-50?'säljer':'nästan noll'):'')}
+  setInterval(()=>{if(!$('pg-selma').hidden&&selSub==='oversikt')flowUI()},5000);
+  /* --- Plan --- */
+  function planUI(){const d=hemsD||{};const txt=String((d.v||{})['plan']||'');const rows=[];
+    const re=/^(~)?(\d\d):(\d\d)–(\d\d):(\d\d) (.+?)(?: ([\d.]+)kW)? →(\d+)%$/;let day=new Date();day.setHours(0,0,0,0);let lastStart=-1;
+    txt.split('\n').forEach(line=>{const m=re.exec(line.trim());if(!m)return;const sMin=+m[2]*60+ +m[3],eMin=+m[4]*60+ +m[5];
+      if(lastStart>=0&&sMin<lastStart)day=new Date(day.getTime()+864e5);lastStart=sMin;
+      const t0=day.getTime()+sMin*6e4;let t1=day.getTime()+eMin*6e4;if(t1<=t0)t1+=864e5;rows.push({est:!!m[1],t0,t1,mode:m[6],kw:m[7]?+m[7]:null,soc:+m[8]})});
+    if(!rows.length){html('pltbl','<tr><td colspan="5" class="note">Ingen plan ännu</td></tr>');return}
+    const inv=Object.fromEntries(Object.entries(MODE).map(([k,v])=>[v,k]));const now=Date.now();
+    const avg=(a,b)=>{if(!pxData)return null;let s2=0,n=0;for(let t=a;t<b;t+=9e5){const i=Math.floor((t-pxData.t0)/9e5);const v=pxData.v[i];if(v!=null){s2+=v;n++}}return n?s2/n:null};
+    html('pltbl',rows.map(r=>{const c=MCOL[inv[r.mode]]||'#3d4a50',pr=avg(r.t0,r.t1);const dd=new Date(r.t0).getDate()!==new Date().getDate();
+      return `<tr class="${now>=r.t0&&now<r.t1?'now':''}"><td>${r.est?'~':''}${dd&&new Date(r.t0).getHours()===0&&new Date(r.t0).getMinutes()===0?'<b>imorgon</b> ':''}${tm(r.t0)}–${tm(r.t1)}</td><td><i class="mdot" style="background:${c}"></i>${esc(r.mode)}</td><td class="n">${r.kw!=null?nf(r.kw)+' kW':''}</td><td class="n">${r.soc} %</td><td class="n">${pr!=null?Math.round(pr)+' öre':'–'}</td></tr>`}).join(''));
+    set('plnote','beräknad '+(String((d.v||{})['status']||'').match(/^OK (\d\d:\d\d)/)||[,''])[1])}
+  /* --- Besparingar --- */
+  function savUI(){const sv=(selH.sav||[]).map(d=>{const ds=num(d.s1)&&num(d.s0)?(d.s1-d.s0)/100*BAT_KWH*(d.ab||0)*0.97:0;const val=d.kr+ds;return Object.assign({},d,{val,net:val-(d.wear||0)})});
+    const today=new Date().toLocaleDateString('sv-SE');const full=sv.filter(d=>d.n>=270&&d.d!==today);const last7=full.slice(-7);
+    const sum=last7.reduce((a,d)=>a+d.net,0);set('sv7',kr(sum));set('sv7s',last7.length+' hela dygn, efter slitage');set('svavg',last7.length?kr(sum/last7.length):'–');
+    const y=full[full.length-1];set('svy',y?kr(y.net):'–');set('svys',y?nf(y.out)+' kWh urladdat, '+nf(y.in)+' kWh laddat':'');
+    const pl=parseFloat(((hemsD||{}).v||{})['besparing']);set('svplan',num(pl)?kr(pl):'–');
+    bars($('svchart'),sv.map(d=>({v:Math.round(d.net*10)/10,c:d.net<0?'#ff8a6b':'#55d6a6',l:dshort(Date.parse(d.d+'T12:00:00'))})),{fmt:v=>Math.round(v)});
+    html('svtbl',sv.slice().reverse().map(d=>`<tr><td>${dshort(Date.parse(d.d+'T12:00:00'))}${d.n<270?' <span class="note">(del)</span>':''}</td><td class="n">${nf(d.in)} kWh</td><td class="n">${nf(d.out)} kWh</td><td class="n">${num(d.s0)?d.s0+'→'+d.s1+' %':'–'}</td><td class="n">${kr(d.val)}</td><td class="n">${kr(-(d.wear||0))}</td><td class="n"><b>${kr(d.net)}</b></td></tr>`).join(''))}
+  /* --- Historik --- */
+  function histUI(){const hs=selH.hist||[];const el=$('hichart');
+    const agree=hs.length?Math.round(100*hs.filter(x=>x[1]===x[2]).length/hs.length):null;set('hiagree',agree!=null?agree+' %':'–');
+    const xl=selH.xl||[];set('hicmd',xl.length);const perH={};xl.forEach(x=>{const k=Math.floor(x[0]/36e5);perH[k]=(perH[k]||0)+1});
+    let mxr=0;xl.forEach((x,i)=>{const n=xl.filter(y=>y[0]>x[0]-36e5&&y[0]<=x[0]).length;mxr=Math.max(mxr,n)});set('hicmds','max '+mxr+' på en rullande timme (krav ≤ 12)');
+    const socs=hs.map(x=>x[3]).filter(num);set('hisoc',socs.length?socs[socs.length-1]+' %':'–');set('hisocs',socs.length?'lägst '+Math.min(...socs)+' %, högst '+Math.max(...socs)+' %':'');
+    const la=hs.map(x=>x[6]).filter(num);set('hiload',la.length?P(la.reduce((a,b)=>a+b,0)/la.length):'–');
+    if(el&&hs.length){const W=svgW(el),H=+el.getAttribute('height'),L=40,R=8,T=10,B=24,band=16;const t0=hs[0][0],t1=hs[hs.length-1][0]+9e5;
+      const X=t=>L+(t-t0)/(t1-t0)*(W-L-R);const top2=T+2*band+14,Y=v=>top2+(1-v/100)*(H-top2-B);let g='';
+      g+=`<text x="${L-6}" y="${T+12}" text-anchor="end">SELMA</text><text x="${L-6}" y="${T+band+12}" text-anchor="end">HEMS</text>`;
+      hs.forEach(x=>{const a=X(x[0]),w=Math.max(1,X(x[0]+9e5)-a-0.5);g+=`<rect x="${a.toFixed(1)}" y="${T}" width="${w.toFixed(1)}" height="${band-3}" fill="${MCOL[x[1]]||'#333'}"/><rect x="${a.toFixed(1)}" y="${T+band}" width="${w.toFixed(1)}" height="${band-3}" fill="${MCOL[x[2]]||'#333'}"/>`});
+      for(const v of [0,50,100]){const y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#20292d"/><text x="${L-6}" y="${y+4}" text-anchor="end">${v}%</text>`}
+      let d2='';hs.forEach((x,i)=>{if(!num(x[3]))return;d2+=(d2?'L':'M')+X(x[0]+45e4).toFixed(1)+','+Y(x[3]).toFixed(1)});g+=`<path d="${d2}" fill="none" stroke="#9fe6cf" stroke-width="2.5"/>`;
+      xl.forEach(x=>{if(x[0]<t0)return;const a=X(x[0]);g+=`<line x1="${a}" x2="${a}" y1="${H-B}" y2="${H-B-6}" stroke="#ffcf9e"/>`});
+      for(let t=Math.ceil(t0/108e5)*108e5;t<t1;t+=108e5){const a=X(t);g+=`<text x="${a}" y="${H-6}" text-anchor="middle">${tm(t)}</text>`}
+      el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.innerHTML=g;
+      html('hileg',Object.entries(MCOL).map(([k,c])=>`<span><i class="mdot" style="background:${c}"></i>${MODE[k]}</span>`).join('')+'<span><i class="mdot" style="background:#9fe6cf"></i>laddnivå</span><span><i class="mdot" style="background:#ffcf9e"></i>kommando</span>')}
+    html('hitbl',xl.length?xl.slice().reverse().map(x=>`<tr><td>${tm(x[0])}</td><td><i class="mdot" style="background:${MCOL[x[1]]||'#333'}"></i>${esc(MODE[x[1]]||x[1])}${num(x[2])?' '+P(x[2]):''}</td><td>${esc(x[4]||'')}<span class="hint">${esc(x[3]||'')}</span></td></tr>`).join(''):'<tr><td colspan="3" class="note">Inga kommandon senaste 24 h</td></tr>')}
+  /* --- Säkring --- */
+  function fuseUI(){const o=selH.ol||{};const from=Date.now()-864e5;const ev=(o.ev||[]).filter(x=>x[0]>=from),pk=(o.pk||[]).filter(x=>x[0]>=from);
+    set('sk24',ev.length);set('skpk',pk.length);set('skgap',num(o.gap)?Math.round(o.gap)+' s':'–');
+    let best=null;(o.hmax||[]).forEach((a,i)=>a.forEach(x=>{if(x[0]>=from-36e5&&(!best||x[1]>best.a))best={a:x[1],t:x[0],ph:i+1}}));
+    set('skmax',best?nf(best.a)+' A':'–');set('skmaxs',best?'L'+best.ph+' kl '+tm(best.t):'');
+    const el=$('skchart');if(el){const W=svgW(el),H=+el.getAttribute('height'),L=40,R=8,T=10,B=24;const hm=o.hmax||[];const all=hm.flat();if(all.length){
+      const t0=Math.min(...all.map(x=>x[0])),t1=Math.max(...all.map(x=>x[0]))+36e5,mx=Math.max(20,...all.map(x=>x[1]));const X=t=>L+(t-t0)/(t1-t0)*(W-L-R),Y=v=>T+(1-v/mx)*(H-T-B);
+      const cols=['#5aa9ff','#f6c445','#c58cff'];let g='';for(const v of [0,5,10,15,20,25]){if(v>mx)break;const y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#20292d"/><text x="${L-6}" y="${y+4}" text-anchor="end">${v}</text>`}
+      g+=`<line x1="${L}" x2="${W-R}" y1="${Y(16)}" y2="${Y(16)}" stroke="#ff8a6b" stroke-dasharray="4 4"/>`;
+      const hw=(W-L-R)/((t1-t0)/36e5);hm.forEach((a,i)=>a.forEach(x=>{const xx=X(x[0])+hw*(0.12+i*0.26),y=Y(x[1]);g+=`<rect x="${xx.toFixed(1)}" y="${y.toFixed(1)}" width="${(hw*0.24).toFixed(1)}" height="${(H-B-y).toFixed(1)}" fill="${cols[i]}" opacity="${x[1]>16?1:.75}"/>`}));
+      for(let t=Math.ceil(t0/216e5)*216e5;t<t1;t+=216e5)g+=`<text x="${X(t)}" y="${H-6}" text-anchor="middle">${new Date(t).getHours()===0?dshort(t):tm(t)}</text>`;
+      el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.innerHTML=g}}
+    const evs=(o.ev||[]).slice().reverse();html('sktbl',evs.length?evs.map(x=>`<tr><td>${dshort(x[0])} ${tm(x[0])}</td><td>L${x[1]}</td><td class="n">${nf(x[2])} A</td><td class="n">${num(x[3])?x[3]+' s':'pågår'}</td><td>${esc(x[4]||'')}</td></tr>`).join(''):'<tr><td colspan="5" class="note">Inga överlaster senaste 48 h</td></tr>')}
+  /* --- Bil --- */
+  function carUI(){const ev=(selH.ev||[]).filter(x=>x[8]==='live');const all=selH.ev||[];
+    const k=all.reduce((a,x)=>a+(x[2]||0),0),pc=all.filter(x=>num(x[3])),cost=pc.reduce((a,x)=>a+x[3],0),pk=pc.reduce((a,x)=>a+x[2],0);
+    set('b30',Math.round(k)+' kWh');set('b30s',all.length+' laddningar');set('bkr',kr(cost));set('bkrs',pk>=1?nf(cost/pk,2)+' kr/kWh i snitt':'');
+    const car=x=>(x[4]||'').startsWith('Polestar')||x[5]===3?'ps':'ex';
+    for(const [id,c] of [['bps','ps'],['bex','ex']]){const a=all.filter(x=>car(x)===c),kk=a.reduce((s2,x)=>s2+(x[2]||0),0),cc=a.filter(x=>num(x[3])).reduce((s2,x)=>s2+x[3],0);set(id,Math.round(kk)+' kWh');set(id+'s',a.length+' laddningar · '+kr(cc))}
+    const pr=(selH.prob||[]).slice(0,24);bars($('bchart'),pr.map((v,h)=>({v:Math.round((v||0)*100),l:String(h).padStart(2,'0'),c:'#5aa9ff'})),{max:50,step:25,fmt:v=>v+'%',L:40});
+    html('btbl',all.slice().reverse().map(x=>`<tr><td>${dshort(x[0])} ${tm(x[0])}–${tm(x[1])}</td><td>${car(x)==='ps'?'Polestar 2':'Explorer'}${x[5]?' <span class="note">'+x[5]+'-fas</span>':''}</td><td class="n">${nf(x[2])}</td><td class="n">${num(x[3])?kr(x[3]):'–'}</td><td class="n">${num(x[3])&&x[2]>=1?nf(x[3]/x[2],2):'–'}</td><td class="n">${num(x[6])&&num(x[7])?x[6]+'→'+x[7]+' %':''}</td></tr>`).join('')||'<tr><td colspan="6" class="note">Inga laddningar</td></tr>')}
+  /* --- Inställningar --- */
+  const CFGL={
+    'Batteri':[['cap','Batteristorlek','kWh'],['maxCh','Max laddning','kW'],['maxDis','Max urladdning','kW'],['minSoc','Lägsta laddnivå','%'],['maxSoc','Högsta laddnivå','%'],['effIn','Verkningsgrad in',''],['effOut','Verkningsgrad ut',''],['wear','Slitage','kr per cyklad kWh']],
+    'Elpris':[['area','Elområde',''],['nat','Nätavgift','kr/kWh'],['tax','Energiskatt','kr/kWh'],['marg','Påslag','kr/kWh'],['vat','Moms','×'],['natnytta','Ersättning vid försäljning','kr/kWh utöver spot']],
+    'Säkring':[['fuse','Huvudsäkring','A'],['phaseTarget','Planeringsmål per fas','A'],['targetA','Mål vid trång fas','A'],['emergencyA','Nödstopp över','A'],['emergencyS','Nödstopp efter','s'],['holdReleaseA','Ladda igen under','A'],['holdReleaseS','… i minst','s'],['maxImport','Max nätköp vid laddning','kW']],
+    'Utföraren':[['dryRun','Torrkörning (skickar inget)',''],['maxPerHour','Max kommandon per timme',''],['safetyReserve','Reserverat för säkerhet','kommandon'],['minGapS','Minst tid mellan kommandon','s'],['raiseHoldS','Vänta innan höjning','s'],['stepW','Effektsteg','W'],['changeW','Minsta ändring','W'],['verifyS','Kontroll efter','s'],['fallbackW','Reservläge, egenförbrukning','W'],['plannerMaxAgeS','Reservläge om planeraren tyst','s']],
+    'Prognos och sol':[['kwp','Solceller','kWp'],['tilt','Taklutning','°'],['az','Riktning','°'],['solarShare','Ladda sol när solen täcker minst',''],['halfLife','Förbrukningsprofil, halveringstid','dygn'],['halfLife3','Jämförelseprofil','dygn'],['termFactor','Värde på kvarvarande batteri',''],['unit','Upplösning i optimeringen','kWh']],
+    'Bil':[['zaptecControl','SELMA styr Zaptec',''],['evStopControl','SELMA får stoppa billaddning',''],['evMinA','Bilen aldrig under','A'],['evMaxA','Bilen max','A']]};
+  function cfgUI(){const c=selH.cfg||{};const rows={};const hint={};
+    for(const part of ['motor','exec']){const r=(c[part]&&c[part].rows)||[];r.forEach(x=>{if(x[0]==='#')return;if(!(x[0] in rows)){rows[x[0]]=x[1];hint[x[0]]=x[2]||''}})}
+    set('cfgver','motor v'+((c.motor||{}).ver||'?')+' · utförare v'+((c.exec||{}).ver||'?'));
+    const fmtV=(k,v,u)=>{if(v==='true')return 'Ja';if(v==='false')return 'Nej';const n=parseFloat(v);if(k==='vat'&&isFinite(n))return Math.round((n-1)*100)+' %';if(/^eff|solarShare|termFactor/.test(k)&&isFinite(n))return Math.round(n*100)+' %';return esc(isFinite(parseFloat(v))&&/^-?[\d.]+$/.test(v)?String(v).replace('.',','):v)+(u&&u!=='×'?' '+u:'')};
+    const used=new Set();let h='';
+    for(const [grp,list] of Object.entries(CFGL)){const tr=list.filter(([k])=>k in rows).map(([k,l,u])=>{used.add(k);return `<tr><td>${l}${hint[k]?'<span class="hint">'+esc(hint[k])+'</span>':''}</td><td class="n">${fmtV(k,rows[k],u)}</td></tr>`}).join('');
+      if(tr)h+=`<div class="card"><div class="sgrp">${grp}</div><table class="stbl"><tbody>${tr}</tbody></table></div>`}
+    const rest=Object.keys(rows).filter(k=>!used.has(k)&&!['lat','lon'].includes(k));
+    if(rest.length)h+=`<div class="card"><div class="sgrp">Övrigt</div><table class="stbl"><tbody>${rest.map(k=>`<tr><td>${esc(k)}${hint[k]?'<span class="hint">'+esc(hint[k])+'</span>':''}</td><td class="n">${esc(rows[k])}</td></tr>`).join('')}</tbody></table></div>`;
+    html('cfgbox',h||'<div class="card sempty">Inga inställningar hittades</div>')}
+  window.addEventListener('resize',()=>selRender());
+  {const h=(location.hash||'').slice(1).split('/');if(h[0]==='selma'||h[0]==='hems')setTimeout(()=>window.selmaSub(h[1]||''),0)}
   function hage(){if(!hemsT)return;const s=Math.round((Date.now()-hemsT)/1000);
     set('hage',s<90?'uppdaterad för '+s+' s sedan':'⚠ ingen ny data på '+Math.round(s/60)+' min')}
   setInterval(hage,5000);
