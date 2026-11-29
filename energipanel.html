@@ -166,13 +166,13 @@ body{font-family:Inter,system-ui,sans-serif}
 .lunchhero,#c-mid{grid-column:span 2}
 /* Gemensam design för Skollunch och Middagar */
 .meal{display:flex;flex-direction:column}
-.mtoday{margin-top:12px;background:#182124;border:1px solid #243035;border-radius:14px;padding:14px 16px}
+.mtoday{margin-top:10px;background:#182124;border:1px solid #243035;border-radius:14px;padding:10px 14px}
 .mtoday .ml{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#9fe6cf}
-.mtoday .md{font:650 22px/1.25 Inter,sans-serif;color:#fff;margin-top:6px;text-wrap:balance}
+.mtoday .md{font:650 21px/1.22 Inter,sans-serif;color:#fff;margin-top:4px;text-wrap:balance}
 .mveg{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:3px}
 .mtoday .mveg{font-size:14px;margin-top:6px}
 .mlist{margin-top:10px;display:flex;flex-direction:column}
-.mrow{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 2px;border-top:1px solid #1f292d}
+.mrow{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:baseline;padding:5px 2px;border-top:1px solid #1f292d}
 .mrow:first-child{border-top:0}.mrow[hidden]{display:none}
 .mrow .d{color:var(--mute);font-size:13px}.mrow .m{color:#e8ece9;font-size:15px;line-height:1.3}
 .wxbig{display:flex;align-items:baseline;gap:12px;margin:4px 0 10px}
@@ -290,7 +290,7 @@ body{font-family:Inter,system-ui,sans-serif}
       <a class="card emini" href="#energi" id="c-emini">
         <div class="hrow"><h2>Elpris</h2><span class="note">Energi ›</span></div>
         <div class="pxnow"><b id="pxv">–</b><span id="pxt">inkl. nät, skatt, påslag och moms</span></div>
-        <div class="pxwrap" id="pxwrap"><svg id="pxsvg" width="100%" height="230" aria-label="Elpris idag och imorgon"></svg></div>
+        <div class="pxwrap" id="pxwrap"><svg id="pxsvg" width="100%" height="200" aria-label="Elpris idag och imorgon"></svg></div>
       </a>
     </div>
   </div>
@@ -1069,7 +1069,7 @@ let haCall=null;
     return h.length||f.length?{h,f,max:Math.max(mx,1000)}:null}
   function pxUseAt(t){const U=pxData&&pxData.U;if(!U)return null;for(const q of U.h)if(t>=q[0]&&t<q[1])return[q[2],0];for(const q of U.f)if(t>=q[0]&&t<q[1])return[q[2],1];return null}
   function pxDraw(){const svg=$('pxsvg');if(!svg||!pxData)return;
-    const W=svg.clientWidth||600,H=230,L=46,R=40,T=26,B=26,Q=900e3;
+    const W=svg.clientWidth||600,H=200,L=46,R=40,T=26,B=26,Q=900e3;
     const vals=pxData.v,n=vals.length,ok=vals.filter(x=>x!=null);if(!ok.length)return;
     const d0=new Date(pxData.t0);d0.setHours(0,0,0,0);const start=d0.getTime(),end=start+2*864e5;
     const X=t=>L+(t-start)/(end-start)*(W-L-R);
@@ -1106,7 +1106,7 @@ let haCall=null;
     if(sel>=0&&sel<n&&vals[sel]!=null){const t=new Date(pxData.t0+sel*Q),hm=t.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
       const today=new Date().toDateString()===t.toDateString();
       set('pxv',Math.round(vals[sel])+' öre');const uw=pxUseAt(t.getTime()+Q/2);
-      set('pxt',(pxSel!=null?(today?'idag ':'imorgon ')+hm:'just nu')+(uw?' · huset '+(uw[1]?'≈':'')+nf(uw[0]/1000,1)+' kW':'')+' · inkl. nät, skatt, påslag och moms')}
+      set('pxt',(pxSel!=null?(today?'idag ':'imorgon ')+hm:'just nu')+', inkl. avgifter'+(uw?' · huset '+(uw[1]?'≈':'')+nf(uw[0]/1000,1)+' kW':''))}
     pxData.X=X;pxData.start=start;pxData.W=W;pxData.L=L;pxData.R=R}
   {const w=$('pxwrap'),card=$('c-emini');
     if(w&&card){let sx=0,sy=0;
