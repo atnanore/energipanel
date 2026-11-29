@@ -487,8 +487,8 @@ body{font-family:Inter,system-ui,sans-serif}
           <div class="card"><h2>Explorer</h2><div class="v" id="bex">–</div><div class="s" id="bexs"></div></div>
         </div>
         <div class="card"><h2>När ni brukar ladda (vardagar)</h2><svg class="schart" id="bchart" height="190"></svg><div class="hsub">Andel av vardagarna som bilen laddar respektive timme.</div></div>
-        <div class="card"><h2>Laddningar</h2><table class="stbl"><thead><tr><th>Start</th><th>Bil</th><th class="n">kWh</th><th class="n">Kostnad</th><th class="n">kr/kWh</th><th class="n">Batteri</th></tr></thead><tbody id="btbl"></tbody></table>
-          <div class="hsub" style="margin-top:10px">Bil gissas: Polestar-appen säger inkopplad eller 3-fas, annars Explorer. Kostnad = kWh × (spot + 0,36 + 0,36 + 0,10) × moms.</div></div>
+        <div class="card"><h2>Inkopplingar</h2><table class="stbl"><thead><tr><th>Inkopplad</th><th>Bil</th><th class="n">kWh</th><th class="n">Kostnad</th><th class="n">kr/kWh</th><th class="n">Batteri</th></tr></thead><tbody id="btbl"></tbody></table>
+          <div class="hsub" style="margin-top:10px">En rad per gång bilen kopplats in i Zaptec, med alla laddpass under tiden ihopslagna. Bil gissas: Polestar-appen säger inkopplad eller 3-fas, annars Explorer. Kostnad = kWh × (spot + 0,36 + 0,36 + 0,10) × moms.</div></div>
       </section>
       <section class="sp" data-s="installningar" hidden>
         <div class="card"><div class="hrow"><h2>Inställningar</h2><span class="note" id="cfgver"></span></div>
@@ -1188,13 +1188,22 @@ let haCall=null;
       el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.innerHTML=g}}
     const evs=(o.ev||[]).slice().reverse();html('sktbl',evs.length?evs.map(x=>`<tr><td>${dshort(x[0])} ${tm(x[0])}</td><td>L${x[1]}</td><td class="n">${nf(x[2])} A</td><td class="n">${num(x[3])?x[3]+' s':'pågår'}</td><td>${esc(x[4]||'')}</td></tr>`).join(''):'<tr><td colspan="5" class="note">Inga överlaster senaste 48 h</td></tr>')}
   /* --- Bil --- */
-  function carUI(){const ev=(selH.ev||[]).filter(x=>x[8]==='live');const all=selH.ev||[];
+  function carUI(){const all=selH.ev||[];const pl=selH.plug;
     const k=all.reduce((a,x)=>a+(x[2]||0),0),pc=all.filter(x=>num(x[3])),cost=pc.reduce((a,x)=>a+x[3],0),pk=pc.reduce((a,x)=>a+x[2],0);
-    set('b30',Math.round(k)+' kWh');set('b30s',all.length+' laddningar');set('bkr',kr(cost));set('bkrs',pk>=1?nf(cost/pk,2)+' kr/kWh i snitt':'');
+    set('b30',Math.round(k)+' kWh');set('b30s',(pl?pl.filter(q=>q[2]>0).length+' inkopplingar med laddning':'')+' · '+all.length+' laddpass');set('bkr',kr(cost));set('bkrs',pk>=1?nf(cost/pk,2)+' kr/kWh i snitt':'');
     const car=x=>(x[4]||'').startsWith('Polestar')||x[5]===3?'ps':'ex';
-    for(const [id,c] of [['bps','ps'],['bex','ex']]){const a=all.filter(x=>car(x)===c),kk=a.reduce((s2,x)=>s2+(x[2]||0),0),cc=a.filter(x=>num(x[3])).reduce((s2,x)=>s2+x[3],0);set(id,Math.round(kk)+' kWh');set(id+'s',a.length+' laddningar · '+kr(cc))}
+    for(const [id,c] of [['bps','ps'],['bex','ex']]){const a=all.filter(x=>car(x)===c),kk=a.reduce((s2,x)=>s2+(x[2]||0),0),cc=a.filter(x=>num(x[3])).reduce((s2,x)=>s2+x[3],0);
+      const np=pl?pl.filter(q=>q[5]===c).length:a.length;set(id,Math.round(kk)+' kWh');set(id+'s',np+(pl?' inkopplingar':' laddpass')+' · '+kr(cc))}
     const pr=(selH.prob||[]).slice(0,24);bars($('bchart'),pr.map((v,h)=>({v:Math.round((v||0)*100),l:String(h).padStart(2,'0'),c:'#5aa9ff'})),{max:50,step:25,fmt:v=>v+'%',L:40});
-    html('btbl',all.slice().reverse().map(x=>`<tr><td>${dshort(x[0])} ${tm(x[0])}–${tm(x[1])}</td><td>${car(x)==='ps'?'Polestar 2':'Explorer'}${x[5]?' <span class="note">'+x[5]+'-fas</span>':''}</td><td class="n">${nf(x[2])}</td><td class="n">${num(x[3])?kr(x[3]):'–'}</td><td class="n">${num(x[3])&&x[2]>=1?nf(x[3]/x[2],2):'–'}</td><td class="n">${num(x[6])&&num(x[7])?x[6]+'→'+x[7]+' %':''}</td></tr>`).join('')||'<tr><td colspan="6" class="note">Inga laddningar</td></tr>')}
+    const dur=ms=>{const m=Math.round(ms/6e4);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'')};
+    if(Array.isArray(pl)){
+      html('btbl',pl.slice().reverse().map(q=>{const [ti,to,kw,c2,pK,cr,ph,s0,s1,ps]=q;const open=to==null;
+        const sameDay=!open&&new Date(ti).toDateString()===new Date(to).toDateString();
+        const when=`${dshort(ti)} ${tm(ti)} – ${open?'<b>inkopplad nu</b>':(sameDay?'':dshort(to)+' ')+tm(to)}`;
+        const passes=(ps||[]).map(x=>tm(x[0])+'–'+tm(x[1])+' '+nf(x[2])+' kWh').join(' · ');
+        const hint=(open?'':dur(to-ti)+' inkopplad · ')+((ps||[]).length?(ps.length===1?'1 laddpass: ':ps.length+' laddpass: ')+passes:'ingen laddning');
+        return `<tr${open?' class="now"':''}><td>${when}<span class="hint">${esc(hint)}</span></td><td>${cr==='ps'?'Polestar 2':cr==='ex'?'Explorer':'–'}${ph?' <span class="note">'+ph+'-fas</span>':''}</td><td class="n">${kw>0?nf(kw):'–'}</td><td class="n">${num(c2)?kr(c2):'–'}</td><td class="n">${num(c2)&&pK>=1?nf(c2/pK,2):'–'}</td><td class="n">${num(s0)&&num(s1)?s0+'→'+s1+' %':''}</td></tr>`}).join('')||'<tr><td colspan="6" class="note">Inga inkopplingar</td></tr>')}
+    else html('btbl',all.slice().reverse().map(x=>`<tr><td>${dshort(x[0])} ${tm(x[0])}–${tm(x[1])}</td><td>${car(x)==='ps'?'Polestar 2':'Explorer'}${x[5]?' <span class="note">'+x[5]+'-fas</span>':''}</td><td class="n">${nf(x[2])}</td><td class="n">${num(x[3])?kr(x[3]):'–'}</td><td class="n">${num(x[3])&&x[2]>=1?nf(x[3]/x[2],2):'–'}</td><td class="n">${num(x[6])&&num(x[7])?x[6]+'→'+x[7]+' %':''}</td></tr>`).join('')||'<tr><td colspan="6" class="note">Inga laddningar</td></tr>')}
   /* --- Inställningar --- */
   const CFGL={
     'Batteri':[['cap','Batteristorlek','kWh'],['maxCh','Max laddning','kW'],['maxDis','Max urladdning','kW'],['minSoc','Lägsta laddnivå','%'],['maxSoc','Högsta laddnivå','%'],['effIn','Verkningsgrad in',''],['effOut','Verkningsgrad ut',''],['wear','Slitage','kr per cyklad kWh']],
