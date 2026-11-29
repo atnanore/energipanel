@@ -1011,7 +1011,7 @@ let haCall=null;
   const hemsPhSoon=()=>{if(phTimer)return;phTimer=setTimeout(()=>{phTimer=null;hemsPh()},Math.max(0,1000-(Date.now()-phT)))};
   function hems(){const s=states[HEMSE];if(!s)return;let d=(s.attributes||{}).d;
     if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){return}}
-    if(!d||!d.v)return;hemsT=d.t||0;const v=d.v;pxSet(d);if(d.h)selH_set(d.h);setTimeout(()=>{if(selSub==='plan'||selSub==='besparingar')selRender()},0);
+    if(!d||!d.v)return;hemsT=d.t||0;const v=d.v;if(d.h)selH_set(d.h);pxSet(d);setTimeout(()=>{if(selSub==='plan'||selSub==='besparingar')selRender()},0);
     const ex=String(v['utförare']||''),st=ex.split(' ')[0]||'–';
     const man=String(v['manuellt läge']||'').trim();
     const sEl=$('hstat');sEl.textContent=man?'MANUELLT':st;
@@ -1057,8 +1057,19 @@ let haCall=null;
     window.pxInfo={now:i0>=0&&i0<vals.length?vals[i0]:null,min:srt[0],max:srt[srt.length-1],p30:q(0.3),p70:q(0.7),
       cheap:byP.slice(0,3).map(x=>hm(x[0])),exp:byP.slice(-3).reverse().map(x=>hm(x[0]))};
     if(typeof priceUI==='function')priceUI()}
+  function pxUse(start,end,now){const Q=900e3,h=[],f=[];let mx=0;
+    const s=(series.house||[]).filter(p=>num(p.v)).sort((a,b)=>a.t-b.t);
+    if(s.length){let j=0;for(let t=start;t<now;t+=Q){let sum=0,n=0;const te=Math.min(t+Q,now);
+      for(let u=t;u<te;u+=60e3){while(j+1<s.length&&s[j+1].t<=u)j++;if(s[j].t<=u&&u-s[j].t<36e5){sum+=Math.max(0,s[j].v);n++}}
+      if(n)h.push([t,te,sum/n])}}
+    let lp=null;try{lp=selH&&selH.lp}catch(e){}
+    if(lp&&Array.isArray(lp)&&lp.length===48){const d0=new Date(now);d0.setMinutes(0,0,0);let t=d0.getTime();
+      for(;t<end;t+=36e5){const d=new Date(t),we=d.getDay()===0||d.getDay()===6,v=lp[(we?24:0)+d.getHours()];if(v==null)continue;f.push([Math.max(t,now),t+36e5,v])}}
+    h.forEach(q=>mx=Math.max(mx,q[2]));f.forEach(q=>mx=Math.max(mx,q[2]));
+    return h.length||f.length?{h,f,max:Math.max(mx,1000)}:null}
+  function pxUseAt(t){const U=pxData&&pxData.U;if(!U)return null;for(const q of U.h)if(t>=q[0]&&t<q[1])return[q[2],0];for(const q of U.f)if(t>=q[0]&&t<q[1])return[q[2],1];return null}
   function pxDraw(){const svg=$('pxsvg');if(!svg||!pxData)return;
-    const W=svg.clientWidth||600,H=230,L=46,R=8,T=26,B=26,Q=900e3;
+    const W=svg.clientWidth||600,H=230,L=46,R=40,T=26,B=26,Q=900e3;
     const vals=pxData.v,n=vals.length,ok=vals.filter(x=>x!=null);if(!ok.length)return;
     const d0=new Date(pxData.t0);d0.setHours(0,0,0,0);const start=d0.getTime(),end=start+2*864e5;
     const X=t=>L+(t-start)/(end-start)*(W-L-R);
@@ -1070,7 +1081,7 @@ let haCall=null;
     let g='';for(let v=lo;v<=hi+1e-6;v+=step){const y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#243037"/><text x="${L-8}" y="${y+4}" text-anchor="end">${Math.round(v)}</text>`}
     const mid=X(start+864e5);g+=`<line x1="${mid}" x2="${mid}" y1="${T}" y2="${H-B}" stroke="#2f3d44"/>`;
     g+=`<text class="day" x="${X(start+432e5)}" y="${T-10}" text-anchor="middle">Idag</text><text class="day" x="${X(start+1296e5)}" y="${T-10}" text-anchor="middle">Imorgon</text>`;
-    for(const h of [12,24,36]){const x=X(start+h*36e5);g+=`<line x1="${x}" x2="${x}" y1="${H-B}" y2="${H-B+5}" stroke="#4a5a61"/><text x="${x}" y="${H-6}" text-anchor="middle">${h===24?'00:00':'12:00'}</text>`}
+    for(const h of [6,12,18,24,30,36,42]){const x=X(start+h*36e5);g+=`<line x1="${x}" x2="${x}" y1="${H-B}" y2="${H-B+5}" stroke="#4a5a61"/><text x="${x}" y="${H-6}" text-anchor="middle">${String(h%24).padStart(2,'0')}:00</text>`}
     let dl='',first=true,lastX=0,firstX=0;
     for(let i=0;i<n;i++){const v=vals[i];if(v==null){first=true;continue}const t=pxData.t0+i*Q,x1=X(t),x2=X(t+Q),y=Y(v);
       if(first){dl+=`M${x1.toFixed(1)},${y.toFixed(1)}`;if(!firstX)firstX=x1;first=false}else dl+=`L${x1.toFixed(1)},${y.toFixed(1)}`;dl+=`L${x2.toFixed(1)},${y.toFixed(1)}`;lastX=x2}
@@ -1078,13 +1089,24 @@ let haCall=null;
     const now=Date.now(),idx=Math.floor((now-pxData.t0)/Q);const sel=pxSel!=null?pxSel:idx;
     let dot='';if(sel>=0&&sel<n&&vals[sel]!=null){const x=X(pxData.t0+sel*Q+Q/2),y=Y(vals[sel]);
       dot=`<line x1="${x}" x2="${x}" y1="${y}" y2="${H-B}" stroke="#55d6a6" stroke-opacity=".35"/><circle cx="${x}" cy="${y}" r="13" fill="#55d6a6" fill-opacity=".22"/><circle cx="${x}" cy="${y}" r="7" fill="#2fd4b0" stroke="#0e1316" stroke-width="3"/>`}
+    /* förbrukning: historik (husets förbrukning, kvartsmedel sedan 00:00) heldragen, SELMA:s profil framåt streckad. Egen kW-axel till höger. */
+    const U=pxUse(start,end,now);let ul='';
+    if(U){const nI=Math.round((hi-lo)/step),ks=Math.max(0.5,Math.ceil(U.max/1000/nI*2)/2),kmax=ks*nI*1000;
+      const YU=w=>T+(1-Math.min(w,kmax)/kmax)*(H-T-B);
+      for(let i=0;i<=nI;i++){const v=ks*i;ul+=`<text x="${W-R+8}" y="${YU(v*1000)+4}" text-anchor="start">${nf(v,ks%1?1:0)}</text>`}
+      ul+=`<text x="${W-R+8}" y="${T-10}" text-anchor="start">kW</text>`;
+      const path=a=>{let d='';a.forEach((q,j)=>{const x1=X(q[0]).toFixed(1),x2=X(q[1]).toFixed(1),y=YU(q[2]).toFixed(1);d+=(j&&a[j-1][1]===q[0]?'L':'M')+x1+','+y+'L'+x2+','+y});return d};
+      if(U.h.length)ul+=`<path d="${path(U.h)}" fill="none" stroke="#eef3f1" stroke-opacity=".8" stroke-width="1.8" stroke-linejoin="round"/>`;
+      if(U.f.length)ul+=`<path d="${path(U.f)}" fill="none" stroke="#eef3f1" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+      pxData.U=U}else pxData.U=null;
     svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
     svg.innerHTML=`<defs><linearGradient id="pxl" gradientUnits="userSpaceOnUse" x1="0" y1="${T}" x2="0" y2="${H-B}"><stop offset="${gp}%" stop-color="#ff8a3d"/><stop offset="${gp}%" stop-color="#2fd4b0"/></linearGradient>
       <linearGradient id="pxa" gradientUnits="userSpaceOnUse" x1="0" y1="${T}" x2="0" y2="${H-B}"><stop offset="0%" stop-color="#ff8a3d" stop-opacity=".35"/><stop offset="${gp}%" stop-color="#ff8a3d" stop-opacity=".25"/><stop offset="${gp}%" stop-color="#2fd4b0" stop-opacity=".18"/><stop offset="100%" stop-color="#2fd4b0" stop-opacity=".02"/></linearGradient></defs>
-      ${g}<path d="${area}" fill="url(#pxa)"/><path d="${dl}" fill="none" stroke="url(#pxl)" stroke-width="3" stroke-linejoin="round"/>${dot}`;
+      ${g}<path d="${area}" fill="url(#pxa)"/><path d="${dl}" fill="none" stroke="url(#pxl)" stroke-width="3" stroke-linejoin="round"/>${ul}${dot}`;
     if(sel>=0&&sel<n&&vals[sel]!=null){const t=new Date(pxData.t0+sel*Q),hm=t.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
       const today=new Date().toDateString()===t.toDateString();
-      set('pxv',Math.round(vals[sel])+' öre');set('pxt',(pxSel!=null?(today?'idag ':'imorgon ')+hm:'just nu')+' · inkl. nät, skatt, påslag och moms')}
+      set('pxv',Math.round(vals[sel])+' öre');const uw=pxUseAt(t.getTime()+Q/2);
+      set('pxt',(pxSel!=null?(today?'idag ':'imorgon ')+hm:'just nu')+(uw?' · huset '+(uw[1]?'≈':'')+nf(uw[0]/1000,1)+' kW':'')+' · inkl. nät, skatt, påslag och moms')}
     pxData.X=X;pxData.start=start;pxData.W=W;pxData.L=L;pxData.R=R}
   {const w=$('pxwrap'),card=$('c-emini');
     if(w&&card){let sx=0,sy=0;
@@ -1253,7 +1275,7 @@ let haCall=null;
         entity_ids:Object.values(ids),minimal_response:true,no_attributes:true,significant_changes_only:false});
       for(const [k,e] of Object.entries(ids)){const a=r[e]||[];
         series[k]=a.map(p=>({t:p.lu?p.lu*1000:Date.parse(p.last_updated||p.last_changed),v:N(p.s!==undefined?p.s:p.state)})).filter(p=>num(p.v)&&num(p.t)).map(p=>({t:p.t,v:p.v}))}
-      draw();save({series,st:Date.now()})}catch(e){}}
+      draw();if(typeof pxDraw==='function')pxDraw();save({series,st:Date.now()})}catch(e){}}
   setInterval(()=>{if(ws&&ws.readyState===1&&Date.now()>histAt)hist()},60e3);
 
   /* ---- styra ---- */
