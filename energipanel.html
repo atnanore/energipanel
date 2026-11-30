@@ -188,6 +188,9 @@ body{font-family:Inter,system-ui,sans-serif}
 .estats div{background:#0f1416;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .estats span{display:block;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
 .estats b{font:500 22px/1.2 var(--mono);white-space:nowrap}
+/* menyraden: allt på en rad på iPaden, även med Meater-fliken */
+@media(min-width:821px){.top{flex-wrap:nowrap;gap:14px}.top>div:nth-child(2){min-width:0;flex:0 1 auto}.top .date,.top .status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{flex:none}.tabs a{padding:11px 16px}.wx{flex:none;white-space:nowrap}.wx div{display:none}}
 @media(max-width:820px){.hemgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lunchhero,.emini,#c-mid{grid-column:1/-1}}
 @media(max-width:560px){.hemgrid{grid-template-columns:minmax(0,1fr)}.estats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
