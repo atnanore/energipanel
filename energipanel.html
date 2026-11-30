@@ -249,6 +249,31 @@ body{font-family:Inter,system-ui,sans-serif}
 .olist li{padding:3px 0}
 .hfoot{font-size:12.5px;color:var(--mute);line-height:1.5}
 @media (max-width:820px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.hgrid2{grid-template-columns:1fr}}
+/* ---------- Meater (visas bara när termometern är aktiv) ---------- */
+.tabs a[hidden]{display:none}
+.tabs a.mtab{gap:8px}.tabs a.mtab i{font:600 14px/1 var(--mono);font-style:normal;color:#ff9f80}
+.tabs a.mtab.on i{color:#c2410c}
+.mtl{display:grid;grid-template-columns:330px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:12px;height:calc(100vh - 150px);min-height:500px}
+.mthero{grid-row:1/3;display:flex;flex-direction:column;align-items:center;text-align:center}
+.mthero .mtn{font:650 22px/1.2 Inter,sans-serif;margin:4px 0 0;text-wrap:balance}
+.mthero .mts{color:var(--mute);font-size:14px;margin-top:4px}
+.mtring{width:min(250px,100%);height:auto;aspect-ratio:1;flex:0 1 auto;min-height:0;margin:10px 0 6px}
+.mtring .big{font:500 58px/1 var(--mono);fill:#fff}.mtring .sm{font:500 15px/1 Inter,sans-serif;fill:#8a979a}
+.mtkv{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:auto}
+.mtkv div{background:#182124;border:1px solid #243035;border-radius:12px;padding:10px 6px}
+.mtkv b{display:block;font:500 22px/1.1 var(--mono)}.mtkv span{color:var(--mute);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.mtstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mtstats div span{display:block;color:var(--mute);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.mtstats div b{display:block;font:500 30px/1.15 var(--mono);margin-top:4px}
+.mtstats div em{display:block;font-style:normal;color:var(--mute);font-size:13px;margin-top:2px}
+.mtbar{position:relative;height:10px;border-radius:99px;background:#1d2629;margin:18px 0 6px;overflow:hidden}
+.mtbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#f6c445,#ff8a6b)}
+.mtbl{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+.mtchart{display:flex;flex-direction:column;min-height:0}
+.mtchart svg{flex:1;min-height:0;width:100%;display:block}
+.mtchart text{font:12px Inter,sans-serif;fill:#8a979a}
+.mtleg{display:flex;gap:16px;color:var(--mute);font-size:13px}.mtleg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+@media(max-width:820px){.mtl{grid-template-columns:minmax(0,1fr)}.mthero{grid-row:auto}.mtstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -256,7 +281,7 @@ body{font-family:Inter,system-ui,sans-serif}
   <div class="top">
     <div class="clock" id="clock">--:--</div>
     <div><div class="date" id="date"></div><div class="status"><span class="dot" id="dot"></span><span id="fresh">Ansluter till Homey…</span></div></div>
-    <nav class="tabs" aria-label="Sidor"><a href="#hem" data-p="hem">Hem</a><a href="#energi" data-p="energi">Energi</a><a href="#rummen" data-p="rummen">Rummen</a><a href="#selma" data-p="selma">SELMA</a></nav><button id="hreload" class="hreload" type="button" aria-label="Uppdatera sidan" title="Uppdatera sidan">↻</button>
+    <nav class="tabs" aria-label="Sidor"><a href="#hem" data-p="hem">Hem</a><a href="#energi" data-p="energi">Energi</a><a href="#rummen" data-p="rummen">Rummen</a><a href="#selma" data-p="selma">SELMA</a><a href="#meater" data-p="meater" id="tabm" class="mtab" hidden>Meater <i id="tabmt"></i></a></nav><button id="hreload" class="hreload" type="button" aria-label="Uppdatera sidan" title="Uppdatera sidan">↻</button>
     <div class="wx" id="wx"><b>–</b><div>Väder från SMHI</div></div>
   </div>
 
@@ -406,6 +431,37 @@ body{font-family:Inter,system-ui,sans-serif}
       <div class="chips" id="rstat"></div>
     </div>
     <div class="rooms" id="rooms"><div class="note">Hämtar rummen…</div></div>
+  </div>
+
+  <div class="page" id="pg-meater" hidden>
+    <div class="mtl">
+      <div class="card mthero">
+        <h2>Meater</h2>
+        <div class="mtn" id="mtname">–</div>
+        <div class="mts" id="mtsub"></div>
+        <svg class="mtring" id="mtring" viewBox="0 0 250 250"></svg>
+        <div class="mtkv">
+          <div><span>Mål</span><b id="mttgt">–</b></div>
+          <div><span>Omgivning</span><b id="mtamb">–</b></div>
+          <div><span>Högsta</span><b id="mtpeak">–</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="mtstats">
+          <div><span>Har gått</span><b id="mtel">–</b><em id="mtel2"></em></div>
+          <div><span>Kvar</span><b id="mtrm">–</b><em id="mtrm2"></em></div>
+          <div><span>Klar ca</span><b id="mteta">–</b><em id="mteta2"></em></div>
+          <div><span>Ökning</span><b id="mtrate">–</b><em>senaste 10 min</em></div>
+        </div>
+        <div class="mtbar"><i id="mtbari"></i></div>
+        <div class="mtbl"><span id="mtb0"></span><span id="mtb1"></span><span id="mtb2"></span></div>
+      </div>
+      <div class="card mtchart">
+        <div class="row" style="display:flex;justify-content:space-between;align-items:center"><h2>Temperatur över tid</h2>
+          <div class="mtleg"><span><i style="background:#ff8a6b"></i>Inne</span><span><i style="background:#f6c445"></i>Omgivning</span><span><i style="background:#55d6a6"></i>Mål</span><span><i style="background:repeating-linear-gradient(90deg,#ff8a6b 0 4px,transparent 4px 7px)"></i>Prognos</span></div></div>
+        <svg id="mtsvg" preserveAspectRatio="none"></svg>
+      </div>
+    </div>
   </div>
 
   <div class="page" id="pg-selma" hidden>
@@ -724,18 +780,73 @@ function renderLunch(vars){const by={};(vars||[]).forEach(v=>by[v.id]=v.value);
   const b3=$('l3box'),v3=by[VID.dag3];if(b3){b3.hidden=!v3||v3==='null';if(!b3.hidden)lunchOne(v3,'l3','l3h','Dag3')}}
 
 /* ---------- sidor ---------- */
-const showPage=f=>{let h=(location.hash||'#hem').slice(1);const sub=h.split('/')[1]||'';h=h.split('/')[0];if(h==='hems')h='selma';const p=typeof f==='string'?f:(['energi','rummen','selma'].includes(h)?h:'hem');
+const showPage=f=>{let h=(location.hash||'#hem').slice(1);const sub=h.split('/')[1]||'';h=h.split('/')[0];if(h==='hems')h='selma';let p=typeof f==='string'?f:(['energi','rummen','selma','meater'].includes(h)?h:'hem');if(p==='meater'&&!(window.mtOn&&window.mtOn()))p='hem';
   document.querySelectorAll('.page').forEach(x=>x.hidden=x.id!=='pg-'+p);
   document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
   $('wx').style.visibility=p==='hem'?'hidden':'';
   if(p==='energi')draw();
+  if(p==='meater'&&window.mtDraw)window.mtDraw();
   if(p==='selma'&&typeof window.selmaSub==='function')window.selmaSub(sub)};
 window.addEventListener('hashchange',showPage);
 /* tillbaka till startsidan efter 5 minuter utan beröring */
 let lastTouch=Date.now();
 ['pointerdown','touchstart','keydown','wheel'].forEach(ev=>document.addEventListener(ev,()=>{lastTouch=Date.now()},{passive:true}));
-setInterval(()=>{if(Date.now()-lastTouch>5*60e3&&$('pg-hem').hidden){
-  try{location.hash='#hem'}catch(e){} showPage('hem');lastTouch=Date.now()}},15000);
+setInterval(()=>{const home=window.mtOn&&window.mtOn()?'meater':'hem';if(Date.now()-lastTouch>5*60e3&&$('pg-'+home).hidden){
+  try{location.hash='#'+home}catch(e){} showPage(home);lastTouch=Date.now()}},15000);
+
+/* ---------- Meater: data från sändaren (d.mt), visas bara när termometern är aktiv ---------- */
+(()=>{let M=null;const MK='energipanel.meaterseen';
+  const hm=t=>new Date(t).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
+  const dur=m=>{if(m==null||!isFinite(m))return'–';m=Math.max(0,Math.round(m));return m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min':m+' min'};
+  const deg=v=>num(v)?nf(v,0)+'°':'–';
+  window.mtOn=()=>!!(M&&M.on);
+  function rate(){const L=(M.log||[]).filter(x=>num(x[1]));if(L.length<2)return null;const last=L[L.length-1];const b=L.filter(x=>x[0]>=last[0]-10*60e3);const a=b[0];if(!a||last[0]-a[0]<3*60e3)return null;return (last[1]-a[1])/((last[0]-a[0])/60e3)}
+  function eta(){const now=Date.now();if(num(M.rm))return{t:(M.ts||now)+M.rm*60e3,own:false};const r=rate();if(r&&r>0.02&&num(M.int)&&num(M.tgt)&&M.tgt>M.int)return{t:now+(M.tgt-M.int)/r*60e3,own:true};return null}
+  function ring(){const svg=$('mtring');if(!svg)return;const r=105,C=2*Math.PI*r,f=num(M.int)&&num(M.tgt)&&M.tgt>0?Math.max(0,Math.min(1,M.int/M.tgt)):0;
+    svg.innerHTML=`<defs><linearGradient id="mtg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6c445"/><stop offset="1" stop-color="#ff8a6b"/></linearGradient></defs>
+    <circle cx="125" cy="125" r="${r}" fill="none" stroke="#1d2629" stroke-width="16"/>
+    <circle cx="125" cy="125" r="${r}" fill="none" stroke="url(#mtg)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 125 125)"/>
+    <text x="125" y="132" text-anchor="middle" class="big">${num(M.int)?nf(M.int,1):'–'}°</text>
+    <text x="125" y="166" text-anchor="middle" class="sm">inne · ${Math.round(f*100)} % av ${deg(M.tgt)}</text>`}
+  function chart(){const svg=$('mtsvg');if(!svg||$('pg-meater').hidden)return;
+    const W=svg.clientWidth||600,H=Math.max(180,svg.clientHeight||300),L=40,R=46,T=12,B=26;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    const now=Date.now(),log=(M.log||[]).filter(x=>x[0]>=M.start-60e3),t0=Math.min(M.start||now,log.length?log[0][0]:now),E=eta();
+    let t1=Math.max(now,E?E.t:now);t1=t1+(t1-t0)*0.04+60e3;
+    const imax=Math.max(num(M.tgt)?M.tgt:0,M.peak||0,...log.map(x=>x[1]||0))+5,iTop=Math.ceil(imax/10)*10;
+    const amax=Math.max(...log.map(x=>x[2]||0),M.amb||0,50),aTop=Math.ceil(amax/50)*50;
+    const X=t=>L+(t-t0)/(t1-t0)*(W-L-R),YI=v=>T+(1-v/iTop)*(H-T-B),YA=v=>T+(1-v/aTop)*(H-T-B);
+    let g='';for(let i=0;i<=5;i++){const y=T+i/5*(H-T-B);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#22292c"/><text x="${L-6}" y="${y+4}" text-anchor="end" style="fill:#ff9f80">${Math.round(iTop*(1-i/5))}°</text><text x="${W-R+6}" y="${y+4}" style="fill:#d9b44a">${Math.round(aTop*(1-i/5))}°</text>`}
+    const span=(t1-t0)/60e3,st=[5,10,15,30,60,120].find(x=>span/x<=7)||240;
+    for(let m=0;m<=span;m+=st){const x=X(t0+m*60e3);g+=`<line x1="${x}" x2="${x}" y1="${H-B}" y2="${H-B+4}" stroke="#4a5a61"/><text x="${x}" y="${H-7}" text-anchor="middle">${m>=60?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):m+' min'}</text>`}
+    const pl=(k,Y)=>{let d='';log.forEach(x=>{if(num(x[k]))d+=(d?'L':'M')+X(x[0]).toFixed(1)+','+Y(x[k]).toFixed(1)});return d};
+    let o=g;
+    if(num(M.tgt))o+=`<line x1="${L}" x2="${W-R}" y1="${YI(M.tgt)}" y2="${YI(M.tgt)}" stroke="#55d6a6" stroke-width="1.5" stroke-dasharray="2 4"/><text x="${L+6}" y="${YI(M.tgt)-6}" style="fill:#55d6a6">mål ${deg(M.tgt)}</text>`;
+    const nx=X(now);o+=`<line x1="${nx}" x2="${nx}" y1="${T}" y2="${H-B}" stroke="#3a474d" stroke-dasharray="3 3"/>`;
+    o+=`<path d="${pl(2,YA)}" fill="none" stroke="#f6c445" stroke-width="2" stroke-opacity=".85" stroke-linejoin="round"/>`;
+    const di=pl(1,YI);if(di){const lx=log.filter(x=>num(x[1]));o+=`<path d="${di}L${X(lx[lx.length-1][0]).toFixed(1)},${H-B}L${X(lx[0][0]).toFixed(1)},${H-B}Z" fill="#ff8a6b" fill-opacity=".10"/><path d="${di}" fill="none" stroke="#ff8a6b" stroke-width="3" stroke-linejoin="round"/>`}
+    if(E&&num(M.int)&&num(M.tgt)){o+=`<line x1="${nx}" y1="${YI(M.int)}" x2="${X(E.t)}" y2="${YI(M.tgt)}" stroke="#ff8a6b" stroke-width="2" stroke-dasharray="6 5" stroke-opacity=".8"/><circle cx="${X(E.t)}" cy="${YI(M.tgt)}" r="5" fill="#55d6a6"/><text x="${Math.min(X(E.t),W-R-30)}" y="${YI(M.tgt)+20}" text-anchor="middle" style="fill:#55d6a6">${hm(E.t)}</text>`}
+    if(num(M.int))o+=`<circle cx="${nx}" cy="${YI(M.int)}" r="6" fill="#ff8a6b" stroke="#13181a" stroke-width="3"/>`;
+    svg.innerHTML=o}
+  window.mtDraw=()=>{if(!M||!M.on)return;const now=Date.now();
+    set('mtname',M.name||'Tillagning');set('mtsub','startade '+hm(M.start)+(M.lu?' · uppdaterad '+hm(M.lu):''));
+    set('mttgt',deg(M.tgt));set('mtamb',deg(M.amb));set('mtpeak',deg(M.peak));ring();
+    const el=(now-M.start)/60e3,E=eta(),r=rate();
+    set('mtel',dur(el));set('mtel2',M.elS?'Meater: '+M.elS:'');
+    set('mtrm',E?dur((E.t-now)/60e3):'–');set('mtrm2',E?(E.own?'egen uppskattning':'enligt Meater'):'räknas fram…');
+    set('mteta',E?hm(E.t):'–');set('mteta2',E&&E.own?'utifrån ökningen':'');
+    set('mtrate',r==null?'–':(r>=0?'+':'')+nf(r,2)+'°');
+    const fT=E?Math.max(0,Math.min(1,(now-M.start)/(E.t-M.start))):(num(M.int)&&num(M.tgt)?Math.min(1,M.int/M.tgt):0);
+    $('mtbari').style.width=(fT*100).toFixed(1)+'%';set('mtb0','start '+hm(M.start));set('mtb1','nu '+hm(now));set('mtb2',E?'klar ca '+hm(E.t):'');
+    chart()};
+  window.meaterSet=mt=>{const was=!!(M&&M.on);M=mt&&mt.on?mt:null;if(M)M.ts=Date.now();
+    const tab=$('tabm');if(tab)tab.hidden=!M;set('tabmt',M&&num(M.int)?nf(M.int,0)+'°':'');
+    if(M){let seen=null;try{seen=localStorage.getItem(MK)}catch(e){}
+      if(String(seen)!==String(M.start)||(!was&&/^#meater/.test(location.hash))){try{localStorage.setItem(MK,String(M.start))}catch(e){}try{location.hash='#meater'}catch(e){}showPage('meater')}
+      window.mtDraw()}
+    else if(was||!$('pg-meater').hidden){if(!$('pg-meater').hidden){try{location.hash='#hem'}catch(e){}showPage('hem')}}};
+  window.addEventListener('resize',()=>{if(M)chart()});
+  setInterval(()=>{if(M&&!$('pg-meater').hidden)window.mtDraw()},30e3);
+})();
 
 /* ---------- rummen ---------- */
 let kick=()=>{};
@@ -1011,7 +1122,7 @@ let haCall=null;
   const hemsPhSoon=()=>{if(phTimer)return;phTimer=setTimeout(()=>{phTimer=null;hemsPh()},Math.max(0,1000-(Date.now()-phT)))};
   function hems(){const s=states[HEMSE];if(!s)return;let d=(s.attributes||{}).d;
     if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){return}}
-    if(!d||!d.v)return;hemsT=d.t||0;const v=d.v;if(d.h)selH_set(d.h);pxSet(d);setTimeout(()=>{if(selSub==='plan'||selSub==='besparingar')selRender()},0);
+    if(!d||!d.v)return;hemsT=d.t||0;const v=d.v;if(d.h)selH_set(d.h);pxSet(d);if(window.meaterSet)window.meaterSet(d.mt);setTimeout(()=>{if(selSub==='plan'||selSub==='besparingar')selRender()},0);
     const ex=String(v['utförare']||''),st=ex.split(' ')[0]||'–';
     const man=String(v['manuellt läge']||'').trim();
     const sEl=$('hstat');sEl.textContent=man?'MANUELLT':st;
