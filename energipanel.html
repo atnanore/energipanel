@@ -180,7 +180,7 @@ body{font-family:Inter,system-ui,sans-serif}
 #c-home{grid-column:span 1}
 .emini{grid-column:span 2;text-decoration:none;color:inherit;display:block}
 .pxnow{display:flex;align-items:baseline;gap:12px;margin:2px 0 6px;flex-wrap:wrap}.pxnow b{font:500 30px/1.1 var(--mono)}.pxnow span{color:var(--mute);font-size:14px}
-.pxwrap{touch-action:pan-y;user-select:none;-webkit-user-select:none}.pxwrap svg{display:block;overflow:visible}
+.pxwrap{touch-action:none;user-select:none;-webkit-user-select:none}.pxwrap svg{display:block;overflow:visible}
 .pxwrap text{font:13px Inter,sans-serif;fill:var(--mute)}.pxwrap .day{font-size:15px}
 .esent{font:600 18px/1.35 Inter,sans-serif;margin:2px 0 14px}
 .esent .s{color:var(--sun)}.esent .b{color:var(--bat)}.esent .g{color:var(--grid)}
@@ -1204,22 +1204,22 @@ let haCall=null;
     let dot='';if(sel>=0&&sel<n&&vals[sel]!=null){const x=X(pxData.t0+sel*Q+Q/2),y=Y(vals[sel]);
       dot=`<line x1="${x}" x2="${x}" y1="${y}" y2="${H-B}" stroke="#55d6a6" stroke-opacity=".35"/><circle cx="${x}" cy="${y}" r="13" fill="#55d6a6" fill-opacity=".22"/><circle cx="${x}" cy="${y}" r="7" fill="#2fd4b0" stroke="#0e1316" stroke-width="3"/>`}
     /* förbrukning: historik (husets förbrukning, kvartsmedel sedan 00:00) heldragen, SELMA:s profil framåt streckad. Egen kW-axel till höger. */
-    const U=pxUse(start,end,now);let ul='';
-    if(U){const nI=Math.round((hi-lo)/step),ks=Math.max(0.5,Math.ceil(U.max/1000/nI*2)/2),kmax=ks*nI*1000;
+    let U=null;try{U=pxUse(start,end,now)}catch(e){U=null}let ul='';
+    try{if(U){const nI=Math.max(1,Math.round((hi-lo)/step)),ks=Math.max(0.5,Math.ceil(U.max/1000/nI*2)/2),kmax=ks*nI*1000;
       const YU=w=>T+(1-Math.min(w,kmax)/kmax)*(H-T-B);
       for(let i=0;i<=nI;i++){const v=ks*i;ul+=`<text x="${W-R+8}" y="${YU(v*1000)+4}" text-anchor="start">${nf(v,ks%1?1:0)}</text>`}
       ul+=`<text x="${W-R+8}" y="${T-10}" text-anchor="start">kW</text>`;
       const path=a=>{let d='';a.forEach((q,j)=>{const x1=X(q[0]).toFixed(1),x2=X(q[1]).toFixed(1),y=YU(q[2]).toFixed(1);d+=(j&&a[j-1][1]===q[0]?'L':'M')+x1+','+y+'L'+x2+','+y});return d};
       if(U.h.length)ul+=`<path d="${path(U.h)}" fill="none" stroke="#eef3f1" stroke-opacity=".8" stroke-width="1.8" stroke-linejoin="round"/>`;
       if(U.f.length)ul+=`<path d="${path(U.f)}" fill="none" stroke="#eef3f1" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="5 4"/>`;
-      pxData.U=U}else pxData.U=null;
+      pxData.U=U}else pxData.U=null}catch(e){ul='';pxData.U=null}
     svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
     svg.innerHTML=`<defs><linearGradient id="pxl" gradientUnits="userSpaceOnUse" x1="0" y1="${T}" x2="0" y2="${H-B}"><stop offset="${gp}%" stop-color="#ff8a3d"/><stop offset="${gp}%" stop-color="#2fd4b0"/></linearGradient>
       <linearGradient id="pxa" gradientUnits="userSpaceOnUse" x1="0" y1="${T}" x2="0" y2="${H-B}"><stop offset="0%" stop-color="#ff8a3d" stop-opacity=".35"/><stop offset="${gp}%" stop-color="#ff8a3d" stop-opacity=".25"/><stop offset="${gp}%" stop-color="#2fd4b0" stop-opacity=".18"/><stop offset="100%" stop-color="#2fd4b0" stop-opacity=".02"/></linearGradient></defs>
       ${g}<path d="${area}" fill="url(#pxa)"/><path d="${dl}" fill="none" stroke="url(#pxl)" stroke-width="3" stroke-linejoin="round"/>${ul}${dot}`;
     if(sel>=0&&sel<n&&vals[sel]!=null){const t=new Date(pxData.t0+sel*Q),hm=t.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
       const today=new Date().toDateString()===t.toDateString();
-      set('pxv',Math.round(vals[sel])+' öre');const uw=pxUseAt(t.getTime()+Q/2);
+      set('pxv',Math.round(vals[sel])+' öre');let uw=null;try{uw=pxUseAt(t.getTime()+Q/2)}catch(e){}
       set('pxt',(pxSel!=null?(today?'idag ':'imorgon ')+hm:'just nu')+', inkl. avgifter'+(uw?' · huset '+(uw[1]?'≈':'')+nf(uw[0]/1000,1)+' kW':''))}
     pxData.X=X;pxData.start=start;pxData.W=W;pxData.L=L;pxData.R=R}
   {const w=$('pxwrap'),card=$('c-emini');
@@ -1230,8 +1230,9 @@ let haCall=null;
       w.addEventListener('pointerdown',e=>{pxDrag=true;pxMoved=false;sx=e.clientX;sy=e.clientY});
       w.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!pxDrag){pick(e);return}
         if(!pxDrag)return;if(!pxMoved&&Math.abs(e.clientX-sx)>6&&Math.abs(e.clientX-sx)>Math.abs(e.clientY-sy))pxMoved=true;if(pxMoved)pick(e)});
-      const endDrag=()=>{pxDrag=false;if(pxMoved){clearTimeout(pxRt);pxRt=setTimeout(()=>{pxSel=null;pxDraw()},4000)}};
-      w.addEventListener('pointerup',endDrag);w.addEventListener('pointercancel',()=>{pxDrag=false});
+      const back=()=>{clearTimeout(pxRt);pxRt=setTimeout(()=>{pxSel=null;pxDraw()},4000)};
+      const endDrag=()=>{pxDrag=false;if(pxMoved||pxSel!=null)back()};
+      w.addEventListener('pointerup',endDrag);w.addEventListener('pointercancel',endDrag);
       w.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){pxSel=null;pxDraw()}});
       card.addEventListener('click',e=>{if(pxMoved){e.preventDefault();pxMoved=false}});}}
   setInterval(()=>{if(pxSel==null)pxDraw();pxInfoCalc()},60e3);
