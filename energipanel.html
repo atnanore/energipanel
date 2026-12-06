@@ -45,6 +45,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-
 .rows div{display:flex;justify-content:space-between;gap:10px}
 .rows span:first-child{color:var(--mute)}
 .rows span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rows span:last-child:has(br){white-space:normal;text-align:right;min-width:0}
 .pill{display:inline-block;font-size:13px;padding:3px 10px;border-radius:99px;background:#22303a;color:var(--ink);white-space:nowrap}
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .hreload{width:50px;height:50px;flex:none;border-radius:99px;border:1px solid #2a3338;background:#13181a;color:#cfd6d3;font:600 22px/1 Inter,sans-serif;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
@@ -738,12 +739,12 @@ function render(list){
    const left=(num(prog)&&prog>0&&prog<100)||(pw('5dab7ce2-f919-4d0d-a44a-5e28ed2d5d79')||0)>5;
    const right=(pw('5b67c144-9b98-4b40-89e9-27c28e3d2d13')||0)>5;
    const wash=[];
-   if(left)wash.push('Vänster'+(num(prog)&&prog>0&&prog<100?' '+prog+' %':'')+(hs['bshc_string.remaining_time']?' · '+hs['bshc_string.remaining_time']+' kvar':''));
+   if(left)wash.push('Vänster'+(num(prog)&&prog>0&&prog<100?' '+prog+' %':'')+(hs['bshc_string.remaining_time']?'<br>'+hs['bshc_string.remaining_time']+' kvar':''));
    if(right)wash.push('Höger');
    html('hrows',[
      lock?['Ytterdörren',lock.state.locked?'Låst':'<span style="color:#ffb39e">Olåst</span>']:null,
      alarm?['Larmet',al[alarm.state.homealarm_state]||alarm.state.homealarm_state]:null,
-     ['Tvätt',wash.length?'<span style="color:#7ee2a8">'+wash.join(' · ')+'</span>':(hs.alarm_contact===true?'Luckan öppen':'Ingen igång')],
+     ['Tvätt',wash.length?'<span style="color:#7ee2a8">'+wash.join('<br>')+'</span>':(hs.alarm_contact===true?'Luckan öppen':'Ingen igång')],
      ['Vecka',String(isoWeek(new Date()))]
    ].filter(Boolean).map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join(''))}
 }
