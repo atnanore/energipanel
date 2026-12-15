@@ -278,6 +278,23 @@ body{font-family:Inter,system-ui,sans-serif}
 .mtchart text{font:12px Inter,sans-serif;fill:#8a979a}
 .mtleg{display:flex;gap:16px;color:var(--mute);font-size:13px}.mtleg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 @media(max-width:820px){.mtl{grid-template-columns:minmax(0,1fr)}.mthero{grid-row:auto}.mtstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---------- Plan-fliken: SELMA:s plan framåt ---------- */
+.plc{padding:16px 18px 12px}
+.plhead{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap;min-height:34px}
+.plhead b{font:600 28px/1 var(--mono);color:#fff}.plhead span{color:var(--mute);font-size:16px}
+.plhead .pm{display:inline-flex;align-items:center;gap:7px;color:#e8eef0;font-size:16px;margin-left:8px}
+.plhead .pm i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.plwrap{touch-action:none;user-select:none;-webkit-user-select:none;margin-top:6px}
+.plwrap svg{display:block;width:100%;height:calc(100vh - 410px);min-height:280px}
+.plwrap text{font:13px Inter,sans-serif;fill:#8a979a}
+.plfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.plleg{display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:13px}.plleg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.pltog{display:flex;gap:8px}.pltog button{font:500 14px Inter,sans-serif;color:var(--mute);background:#141b1e;border:1px solid #263035;border-radius:10px;padding:7px 12px}
+.pltog button.on{color:#fff;border-color:#4a5a61;background:#1c2529}.pltog button i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.plsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.plsum .card{padding:12px 16px}.plsum span{display:block;color:var(--mute);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.plsum b{display:block;font:500 22px/1.2 var(--mono);margin-top:4px}.plsum em{display:block;font-style:normal;color:var(--mute);font-size:13px;margin-top:2px}
+@media(max-width:820px){.plsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -285,7 +302,7 @@ body{font-family:Inter,system-ui,sans-serif}
   <div class="top">
     <div class="clock" id="clock">--:--</div>
     <div><div class="date" id="date"></div><div class="status"><span class="dot" id="dot"></span><span id="fresh">Ansluter till Homey…</span></div></div>
-    <nav class="tabs" aria-label="Sidor"><a href="#hem" data-p="hem">Hem</a><a href="#energi" data-p="energi">Energi</a><a href="#rummen" data-p="rummen">Rummen</a><a href="#selma" data-p="selma">SELMA</a><a href="#meater" data-p="meater" id="tabm" class="mtab" hidden>Meater <i id="tabmt"></i></a></nav><button id="hreload" class="hreload" type="button" aria-label="Uppdatera sidan" title="Uppdatera sidan">↻</button>
+    <nav class="tabs" aria-label="Sidor"><a href="#hem" data-p="hem">Hem</a><a href="#energi" data-p="energi">Energi</a><a href="#rummen" data-p="rummen">Rummen</a><a href="#selma" data-p="selma">SELMA</a><a href="#plan" data-p="plan">Plan</a><a href="#meater" data-p="meater" id="tabm" class="mtab" hidden>Meater <i id="tabmt"></i></a></nav><button id="hreload" class="hreload" type="button" aria-label="Uppdatera sidan" title="Uppdatera sidan">↻</button>
     <div class="wx" id="wx"><b>–</b><div>Väder från SMHI</div></div>
   </div>
 
@@ -465,6 +482,23 @@ body{font-family:Inter,system-ui,sans-serif}
           <div class="mtleg"><span><i style="background:#ff8a6b"></i>Inne</span><span><i style="background:#f6c445"></i>Omgivning</span><span><i style="background:#55d6a6"></i>Mål</span><span><i style="background:repeating-linear-gradient(90deg,#ff8a6b 0 4px,transparent 4px 7px)"></i>Prognos</span></div></div>
         <svg id="mtsvg" preserveAspectRatio="none"></svg>
       </div>
+    </div>
+  </div>
+
+  <div class="page" id="pg-plan" hidden>
+    <div class="card plc">
+      <div class="plhead" id="plhead"></div>
+      <div class="plwrap" id="plwrap"><svg id="plsvg" aria-label="SELMA:s plan framåt"></svg></div>
+      <div class="plfoot">
+        <div class="plleg" id="plleg"></div>
+        <div class="pltog" id="pltog"></div>
+      </div>
+    </div>
+    <div class="plsum">
+      <div class="card"><span>Laddning</span><b id="ps1">–</b><em id="ps1e"></em></div>
+      <div class="card"><span>Täcker huset</span><b id="ps2">–</b><em id="ps2e"></em></div>
+      <div class="card"><span>Laddnivå</span><b id="ps3">–</b><em id="ps3e"></em></div>
+      <div class="card"><span>Planen</span><b id="ps4">–</b><em id="ps4e"></em></div>
     </div>
   </div>
 
@@ -784,12 +818,13 @@ function renderLunch(vars){const by={};(vars||[]).forEach(v=>by[v.id]=v.value);
   const b3=$('l3box'),v3=by[VID.dag3];if(b3){b3.hidden=!v3||v3==='null';if(!b3.hidden)lunchOne(v3,'l3','l3h','Dag3')}}
 
 /* ---------- sidor ---------- */
-const showPage=f=>{let h=(location.hash||'#hem').slice(1);const sub=h.split('/')[1]||'';h=h.split('/')[0];if(h==='hems')h='selma';let p=typeof f==='string'?f:(['energi','rummen','selma','meater'].includes(h)?h:'hem');if(p==='meater'&&!(window.mtOn&&window.mtOn()))p='hem';
+const showPage=f=>{let h=(location.hash||'#hem').slice(1);const sub=h.split('/')[1]||'';h=h.split('/')[0];if(h==='hems')h='selma';let p=typeof f==='string'?f:(['energi','rummen','selma','plan','meater'].includes(h)?h:'hem');if(p==='meater'&&!(window.mtOn&&window.mtOn()))p='hem';
   document.querySelectorAll('.page').forEach(x=>x.hidden=x.id!=='pg-'+p);
   document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
   $('wx').style.visibility=p==='hem'?'hidden':'';
   if(p==='energi')draw();
   if(p==='meater'&&window.mtDraw)window.mtDraw();
+  if(p==='plan'&&window.plDraw)window.plDraw();
   if(p==='selma'&&typeof window.selmaSub==='function')window.selmaSub(sub)};
 window.addEventListener('hashchange',showPage);
 /* tillbaka till startsidan efter 5 minuter utan beröring */
@@ -1126,7 +1161,7 @@ let haCall=null;
   const hemsPhSoon=()=>{if(phTimer)return;phTimer=setTimeout(()=>{phTimer=null;hemsPh()},Math.max(0,1000-(Date.now()-phT)))};
   function hems(){const s=states[HEMSE];if(!s)return;let d=(s.attributes||{}).d;
     if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){return}}
-    if(!d||!d.v)return;hemsT=d.t||0;const v=d.v;if(d.h)selH_set(d.h);pxSet(d);if(window.meaterSet)window.meaterSet(d.mt);setTimeout(()=>{if(selSub==='plan'||selSub==='besparingar')selRender()},0);
+    if(!d||!d.v)return;hemsT=d.t||0;const v=d.v;if(d.h)selH_set(d.h);pxSet(d);if(window.meaterSet)window.meaterSet(d.mt);if(window.plDraw)window.plDraw();setTimeout(()=>{if(selSub==='plan'||selSub==='besparingar')selRender()},0);
     const ex=String(v['utförare']||''),st=ex.split(' ')[0]||'–';
     const man=String(v['manuellt läge']||'').trim();
     const sEl=$('hstat');sEl.textContent=man?'MANUELLT':st;
@@ -1290,6 +1325,110 @@ let haCall=null;
     html('pltbl',rows.map(r=>{const c=MCOL[inv[r.mode]]||'#3d4a50',pr=avg(r.t0,r.t1);const dd=new Date(r.t0).getDate()!==new Date().getDate();
       return `<tr class="${now>=r.t0&&now<r.t1?'now':''}"><td>${r.est?'~':''}${dd&&new Date(r.t0).getHours()===0&&new Date(r.t0).getMinutes()===0?'<b>imorgon</b> ':''}${tm(r.t0)}–${tm(r.t1)}</td><td><i class="mdot" style="background:${c}"></i>${esc(r.mode)}</td><td class="n">${r.kw!=null?nf(r.kw)+' kW':''}</td><td class="n">${r.soc} %</td><td class="n">${pr!=null?Math.round(pr)+' öre':'–'}</td></tr>`}).join(''));
     set('plnote','beräknad '+(String((d.v||{})['status']||'').match(/^OK (\d\d:\d\d)/)||[,''])[1])}
+
+  /* --- Plan-fliken: SELMA:s plan framåt som staplar (pris, färg = beslut), laddnivå, sol och förbrukning --- */
+  function planRows(){const txt=String(((hemsD||{}).v||{})['plan']||'');const rows=[];
+    const re=/^(~)?(\d\d):(\d\d)–(\d\d):(\d\d) (.+?)(?: ([\d.]+)kW)? →(\d+)%$/;let day=new Date();day.setHours(0,0,0,0);let lastStart=-1;
+    txt.split('\n').forEach(line=>{const m=re.exec(line.trim());if(!m)return;const sMin=+m[2]*60+ +m[3],eMin=+m[4]*60+ +m[5];
+      if(lastStart>=0&&sMin<lastStart)day=new Date(day.getTime()+864e5);lastStart=sMin;
+      const t0=day.getTime()+sMin*6e4;let t1=day.getTime()+eMin*6e4;if(t1<=t0)t1+=864e5;rows.push({est:!!m[1],t0,t1,mode:m[6],kw:m[7]?+m[7]:null,soc:+m[8]})});
+    return rows}
+  const PLK='energipanel.plantog';let plTog={sol:true,load:true,soc:true,sell:false};try{Object.assign(plTog,JSON.parse(localStorage.getItem(PLK)||'{}'))}catch(e){}
+  let plSel=null,plRt=null,plGeo=null;
+  const MINV=Object.fromEntries(Object.entries(MODE).map(([k,v])=>[v,k]));
+  function plData(){const Q=9e5,now=Date.now(),nq=Math.floor(now/Q)*Q,rows=planRows(),hs=(selH&&selH.hist)||[];
+    const t0=Math.floor((now-6*36e5)/36e5)*36e5;let t1=Math.max(...rows.map(r=>r.t1),(()=>{const d=new Date();d.setHours(24,0,0,0);return d.getTime()})());
+    const qs=[];const hq=new Map(hs.map(x=>[Math.floor(x[0]/Q)*Q,x]));
+    const d=hemsD||{},soc0=num(d.soc)?d.soc:null;
+    for(let t=t0;t<t1;t+=Q){const q={t,past:t+Q<=now,now:t===nq};
+      if(pxData){const i=Math.round((t-pxData.t0)/Q);const v=pxData.v&&pxData.v[i];if(v!=null)q.buy=v}
+      if(t<nq){const h=hq.get(t);if(h){q.mode=h[1];q.hems=h[2];q.soc=h[3];q.bp=h[4];q.load=h[6];if(q.buy==null&&num(h[5]))q.buy=(h[5]+0.82)*125}}
+      else{const r=rows.find(r=>t>=r.t0&&t<r.t1);if(r){q.mode=MINV[r.mode]||null;q.kw=r.kw;q.est=r.est;
+        const sStart=(()=>{const i=rows.indexOf(r);return i>0?rows[i-1].soc:(soc0!=null?soc0:r.soc)})();
+        const a=Math.max(r.t0,nq);q.soc=sStart+(r.soc-sStart)*Math.min(1,(t+Q-a)/(r.t1-a))}
+        if(q.now){q.socNow=soc0}}
+      if(num(q.buy))q.sell=(q.buy/125-0.82+0.048)*100;
+      qs.push(q)}
+    /* sol (prognos, W) och förbrukning (profil framåt, uppmätt bakåt) */
+    const sol=(selH&&selH.sol)||[];const solAt=t=>{if(!sol.length)return null;let a=null,b=null;for(const p of sol){if(p[0]<=t)a=p;if(p[0]>t){b=p;break}}if(!a||!b)return 0;if(b[0]-a[0]>3*36e5)return 0;return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0])};
+    const lp=selH&&selH.lp;qs.forEach(q=>{const tm2=q.t+Q/2;q.sol=solAt(tm2);
+      if(!q.past||!num(q.load)){if(Array.isArray(lp)&&lp.length===48&&!q.past){const dd=new Date(tm2),we=dd.getDay()===0||dd.getDay()===6;q.loadF=lp[(we?24:0)+dd.getHours()]}}});
+    return {qs,rows,now,nq,t0,t1}}
+  function plDraw(){const svg=$('plsvg');if(!svg||$('pg-plan').hidden)return;const D=plData(),qs=D.qs,Q=9e5;
+    const W=svg.clientWidth||1000,H=svg.clientHeight||420;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    const L=56,R=44,T=30,lane=16,laneG=6,AX=26,mainB=H-AX-2*(lane+laneG)-6;
+    const X=t=>L+(t-D.t0)/(D.t1-D.t0)*(W-L-R),bw=Math.max(1.5,(W-L-R)/qs.length-1.2);
+    const known=qs.map(q=>q.buy).filter(num),pmax=Math.ceil(Math.max(100,...known)/50)*50,avgP=known.length?known.reduce((a,b)=>a+b,0)/known.length:pmax/2;
+    const Y=v=>T+(1-v/pmax)*(mainB-T),YS=v=>T+(1-v/100)*(mainB-T);
+    const kmax=Math.max(1,Math.ceil(Math.max(...qs.map(q=>Math.max(q.sol||0,q.load||0,q.loadF||0)))/1000));const YK=w=>T+(1-w/1000/kmax)*(mainB-T);
+    let g='';
+    for(let i=0;i<=4;i++){const v=pmax*i/4,y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#1f272a"/><text x="${L-6}" y="${y+4}" text-anchor="end">${Math.round(v)}</text>`;
+      if(plTog.soc)g+=`<text x="${W-R+6}" y="${y+4}" style="fill:#9fd4ff">${25*i}%</text>`}
+    g+=`<text x="${L-6}" y="${T-12}" text-anchor="end">öre</text>`;
+    if(!plTog.soc&&(plTog.sol||plTog.load))for(let i=0;i<=4;i++){const y=T+(1-i/4)*(mainB-T);g+=`<text x="${W-R+6}" y="${y+4}">${nf(kmax*i/4,kmax<4?1:0)}</text>`}
+    if(!plTog.soc&&(plTog.sol||plTog.load))g+=`<text x="${W-R+6}" y="${T-12}">kW</text>`;
+    if(plTog.soc)g+=`<text x="${W-R+6}" y="${T-12}" style="fill:#9fd4ff">SOC</text>`+((plTog.sol||plTog.load)?`<text x="${W-R-6}" y="${T+14}" text-anchor="end">sol/förbrukning: topp = ${kmax} kW</text>`:'');
+    /* dygnsgränser och klockslag */
+    for(let t=Math.ceil(D.t0/36e5)*36e5;t<=D.t1;t+=36e5){const h=new Date(t).getHours();if(h%3)continue;const x=X(t);
+      if(h===0&&x<W-R-4){g+=`<line x1="${x}" x2="${x}" y1="${T-18}" y2="${H-AX}" stroke="#3a474d"/>`+(x>W-R-80?'':`<text`)+(x>W-R-80?'':` x="${x+6}" y="${T-8}" style="fill:#c7d1d4;font-weight:600">${new Date(t).toDateString()===new Date(D.now+864e5).toDateString()?'Imorgon':new Date(t).toLocaleDateString('sv-SE',{weekday:'long'})}</text>`)}
+      g+=`<text x="${x}" y="${H-7}" text-anchor="middle" style="${h%6?'':'fill:#e8eef0;font-weight:600'}">${String(h).padStart(2,'0')}</text>`}
+    /* staplar */
+    let bars='',lanes='';const ly1=mainB+8,ly2=ly1+lane+laneG;
+    qs.forEach(q=>{const x=X(q.t)+0.6,c=MCOL[q.mode]||'#3d4a50',op=q.past?0.45:1;
+      if(num(q.buy)){const y=Y(q.buy);bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(mainB-y).toFixed(1)}" rx="1.5" fill="${c}" fill-opacity="${op*(q.mode==='pause'||!q.mode?0.9:0.85)}"/>`}
+      else if(q.mode){const y=Y(avgP);bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(mainB-y).toFixed(1)}" rx="1.5" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-opacity=".5" stroke-dasharray="2 2"/>`}
+      if(q.mode)lanes+=`<rect x="${x.toFixed(1)}" y="${ly1}" width="${bw.toFixed(1)}" height="${lane}" rx="2" fill="${c}" fill-opacity="${q.past?0.5:(q.est?0.55:1)}"/>`;
+      if(q.hems)lanes+=`<rect x="${x.toFixed(1)}" y="${ly2}" width="${bw.toFixed(1)}" height="${lane}" rx="2" fill="${MCOL[q.hems]||'#3d4a50'}" fill-opacity=".55"/>`});
+    g+=`<text x="${L-6}" y="${ly1+12}" text-anchor="end">SELMA</text><text x="${L-6}" y="${ly2+12}" text-anchor="end">HEMS</text>`;
+    /* linjer: säljpris, sol, förbrukning, laddnivå */
+    const line=(f,Yf)=>{let d='',pen=false;qs.forEach(q=>{const v=f(q);if(num(v)){const x=X(q.t+Q/2).toFixed(1),y=Yf(v).toFixed(1);d+=(pen?'L':'M')+x+','+y;pen=true}else pen=false});return d};
+    let ln='';
+    if(plTog.sell)ln+=`<path d="${line(q=>q.sell,Y)}" fill="none" stroke="#c7d1d4" stroke-width="1.6" stroke-opacity=".7"/>`;
+    if(plTog.sol)ln+=`<path d="${line(q=>q.sol>0?q.sol:(q.sol===0?0:null),YK)}" fill="none" stroke="#f6c445" stroke-width="2" stroke-opacity=".9"/>`;
+    if(plTog.load){ln+=`<path d="${line(q=>q.past?q.load:null,YK)}" fill="none" stroke="#b49cff" stroke-width="1.8" stroke-opacity=".85"/>`;
+      ln+=`<path d="${line(q=>q.past?null:q.loadF,YK)}" fill="none" stroke="#b49cff" stroke-width="1.8" stroke-opacity=".7" stroke-dasharray="5 4"/>`}
+    if(plTog.soc){ln+=`<path d="${line(q=>q.past?q.soc:null,YS)}" fill="none" stroke="#9fd4ff" stroke-width="2.4"/>`;
+      ln+=`<path d="${line(q=>q.past?null:q.soc,YS)}" fill="none" stroke="#9fd4ff" stroke-width="2.4" stroke-dasharray="6 4"/>`}
+    /* nu-markör och vald kvart */
+    const nx=X(D.now);let mk=`<line x1="${nx}" x2="${nx}" y1="${T-18}" y2="${ly2+lane}" stroke="#ff8a9b" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="${nx-16}" y="${T-30}" width="32" height="17" rx="8.5" fill="#4a2230"/><text x="${nx}" y="${T-17.5}" text-anchor="middle" style="fill:#ff9fae;font-weight:700;font-size:11px;letter-spacing:.08em">NU</text>`;
+    const si=plSel!=null?plSel:qs.findIndex(q=>q.now),sq=qs[si];
+    if(sq&&plSel!=null){const x=X(sq.t)+bw/2+0.6;mk+=`<rect x="${X(sq.t)-1}" y="${T-6}" width="${bw+3.2}" height="${ly2+lane-T+8}" rx="3" fill="#ffffff" fill-opacity=".07" stroke="#ffffff" stroke-opacity=".45"/>`}
+    if(sq&&plTog.soc&&num(sq.now&&num(sq.socNow)?sq.socNow:sq.soc)){const sv=sq.now&&num(sq.socNow)?sq.socNow:sq.soc;mk+=`<circle cx="${X(sq.t+Q/2)}" cy="${YS(sv)}" r="5" fill="#9fd4ff" stroke="#11171a" stroke-width="2.5"/>`}
+    if(sq&&num(sq.buy))mk+=`<circle cx="${X(sq.t)+bw/2+0.6}" cy="${Y(sq.buy)}" r="5" fill="#fff" stroke="#11171a" stroke-width="2.5"/>`;
+    svg.innerHTML=g+bars+lanes+ln+mk;plGeo={X,L,R,W,t0:D.t0,t1:D.t1,qs};
+    /* rubrik för vald kvart */
+    if(sq){const t=new Date(sq.t),day=t.toDateString()===new Date().toDateString()?'idag':(t.toDateString()===new Date(D.now+864e5).toDateString()?'imorgon':'igår');
+      const md=sq.mode?`<span class="pm"><i style="background:${MCOL[sq.mode]||'#3d4a50'}"></i>${esc(MODE[sq.mode]||sq.mode)}${num(sq.kw)?' '+nf(sq.kw,1)+' kW':''}${sq.est?' · uppskattat':''}</span>`:'';
+      const sv=sq.now&&num(sq.socNow)?sq.socNow:sq.soc;
+      html('plhead',(num(sq.buy)?`<b>${Math.round(sq.buy)}</b><span>Köp</span><b>${Math.round(sq.sell)}</b><span>Sälj</span>`:'<span>pris ej satt ännu</span>')+
+        `<span>${tm(sq.t)}–${tm(sq.t+Q)} ${day}</span>${md}${num(sv)?`<span class="pm">🔋 ${Math.round(sv)} %</span>`:''}${num(sq.sol)&&sq.sol>30?`<span class="pm">☀ ${nf(sq.sol/1000,1)} kW</span>`:''}`)}
+    /* sammanfattning av planen framåt */
+    const fut=D.rows.filter(r=>r.t1>D.now);let chK=0,chP=0,chW=0,chF=null,shK=0,exK=0;
+    fut.forEach(r=>{const a=Math.max(r.t0,D.now),hrs=(r.t1-a)/36e5,code=MINV[r.mode];if(!num(r.kw))return;const e=r.kw*hrs;
+      if(code==='charge'||code==='chargesolar'){chK+=e;if(chF==null)chF=r.t0;for(let t=Math.floor(a/Q)*Q;t<r.t1;t+=Q){const q=qs.find(x=>x.t===t);if(q&&num(q.buy)){chP+=q.buy*r.kw;chW+=r.kw}}}
+      else if(code==='selfconsumption')shK+=e;else if(code==='export'||code==='sellsolar')exK+=e});
+    set('ps1',chK?nf(chK,1)+' kWh':'ingen');set('ps1e',chK?'från '+tm(chF)+(chW?' · snitt '+Math.round(chP/chW)+' öre':''):'planerad');
+    set('ps2',nf(shK,1)+' kWh');set('ps2e',exK>0.05?'sälj '+nf(exK,1)+' kWh':'batteriet till huset');
+    const fq=qs.filter(q=>!q.past&&num(q.soc));if(fq.length){const mn=fq.reduce((a,b)=>b.soc<a.soc?b:a),mx=fq.reduce((a,b)=>b.soc>a.soc?b:a);
+      set('ps3',(num((hemsD||{}).soc)?Math.round(hemsD.soc)+' %':'–'));set('ps3e','lägst '+Math.round(mn.soc)+' % '+tm(mn.t)+' · högst '+Math.round(mx.soc)+' % '+tm(mx.t))}
+    const st=String(((hemsD||{}).v||{})['status']||''),cm=st.match(/^OK (\d\d:\d\d)/);set('ps4',cm?'beräknad '+cm[1]:'–');
+    const pe=fut.length?Math.max(...fut.map(r=>r.t1)):0,pd=new Date(pe-1);
+    set('ps4e',(fut.length?'räcker till '+(new Date(pe).getHours()===0&&new Date(pe).getMinutes()===0?pd.toLocaleDateString('sv-SE',{weekday:'short'})+' 24:00':pd.toLocaleDateString('sv-SE',{weekday:'short'})+' '+tm(pe))+(fut.some(r=>r.est)?' · ~ = uppskattade priser':''):'ingen plan'));
+    /* teckenförklaring och knappar */
+    html('plleg',['charge','selfconsumption','export','chargesolar','pause'].map(k=>`<span><i style="background:${MCOL[k]}"></i>${MODE[k]}</span>`).join('')+'<span style="opacity:.8">blek = redan passerat</span>');
+    html('pltog',[['sol','Sol','#f6c445'],['load','Förbrukning','#b49cff'],['soc','Laddnivå','#9fd4ff'],['sell','Säljpris','#c7d1d4']].map(([k,n,c])=>`<button type="button" data-k="${k}" class="${plTog[k]?'on':''}"><i style="background:${c}"></i>${n}</button>`).join(''))}
+  window.plDraw=plDraw;
+  {const w=$('plwrap'),tg=$('pltog');
+    if(tg)tg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;plTog[b.dataset.k]=!plTog[b.dataset.k];try{localStorage.setItem(PLK,JSON.stringify(plTog))}catch(_){}plDraw()});
+    if(w){let drag=false;const pick=e=>{if(!plGeo)return;const r=w.getBoundingClientRect(),vb=plGeo.W/r.width,x=(e.clientX-r.left)*vb;
+        const t=plGeo.t0+(x-plGeo.L)/(plGeo.W-plGeo.L-plGeo.R)*(plGeo.t1-plGeo.t0);const i=Math.floor((t-plGeo.t0)/9e5);if(i>=0&&i<plGeo.qs.length){plSel=i;plDraw()}};
+      const back=()=>{clearTimeout(plRt);plRt=setTimeout(()=>{plSel=null;plDraw()},8000)};
+      w.addEventListener('pointerdown',e=>{drag=true;clearTimeout(plRt);try{w.setPointerCapture(e.pointerId)}catch(_){}pick(e)});
+      w.addEventListener('pointermove',e=>{if(drag||e.pointerType==='mouse')pick(e)});
+      const end=()=>{drag=false;back()};w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);
+      w.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})}}
+  setInterval(()=>{if(!$('pg-plan').hidden&&plSel==null)plDraw()},30e3);
+  window.addEventListener('resize',()=>{if(!$('pg-plan').hidden)plDraw()});
   /* --- Besparingar --- */
   function savUI(){const sv=(selH.sav||[]).map(d=>{const ds=num(d.s1)&&num(d.s0)?(d.s1-d.s0)/100*BAT_KWH*(d.ab||0)*0.97:0;const val=d.kr+ds;return Object.assign({},d,{val,net:val-(d.wear||0)})});
     const today=new Date().toLocaleDateString('sv-SE');const full=sv.filter(d=>d.n>=270&&d.d!==today);const last7=full.slice(-7);
