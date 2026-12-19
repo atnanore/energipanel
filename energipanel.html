@@ -787,7 +787,8 @@ function render(list){
    ].filter(Boolean).map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join(''))
    /* Polestar klimat: visar läget om Homey skickar det (onoff.climate, tid kvar) */
    {const pc=list.find(d=>/^1a1cf0f3/.test(d.id)),cs=(pc&&pc.state)||{},on=cs['onoff.climate']===true,rem=num(cs.measure_polestarClimateRemaining)?Math.round(cs.measure_polestarClimateRemaining):null;
-    if(!climBusy)html('climst','Polestar'+(on?'<em>Klimat på'+(rem?' · '+rem+' min':'')+'</em>':''));
+    const tin=num(cs.measure_temperature)?Math.round(cs.measure_temperature):null,ci=[tin!=null?'Inne '+tin+' °C':null,on?'Klimat på'+(rem?' · '+rem+' min':''):null].filter(Boolean);
+    if(!climBusy)html('climst','Polestar'+(ci.length?'<em'+(on?'':' style="color:var(--mute)"')+'>'+ci.join(' · ')+'</em>':''));
     const b=$('climon');if(b)b.classList.toggle('on',on)}}
 }
 
