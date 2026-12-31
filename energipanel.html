@@ -1705,7 +1705,7 @@ let haCall=null;
       const q=ed&&S.day!=null&&days.find(d=>d.i===S.day);
       if(q)out.push(`<div class="bday"><span>${BDL[q.i].replace(/^./,c=>c.toUpperCase())}</span><button class="btn" data-a="t" data-d="-15" aria-label="15 minuter tidigare">−</button><b>${q.v?String(q.v).slice(0,5):'–'}</b><button class="btn" data-a="t" data-d="15" aria-label="15 minuter senare">+</button><button class="bb" data-a="tclr"${q.v?'':' disabled'}>Ingen tid</button></div>`)}
     const pv=bEnt.box['select.preferred_vehicle'],cur=pv&&bV(pv),opt=pv&&states[pv]&&((states[pv].attributes||{}).options||[]).find(x=>BK[k].re.test(x));
-    if(opt)out.push(`<div class="bset"><span>Bil i laddboxen<em>Tibber räknar med ${cur==='Auto'?'automatiskt val':esc(cur||'okänd')}</em></span>${cur===opt?'<b>Vald</b>':ed?`<button class="bb" data-a="pref" data-o="${esc(opt)}">Välj ${BK[k].n}</button>`:''}</div>`);
+    if(opt)out.push(`<div class="bset"><span>Bil i laddboxen<em>Tibber räknar med ${cur==='Auto'?'automatiskt val':esc(cur||'okänd')}</em></span>${ed?`<button class="bb" data-a="pref" data-o="${esc(opt)}">${cur===opt?'Välj igen':'Välj '+BK[k].n}</button>`:cur===opt?'<b>Vald</b>':''}</div>`);
     if(!out.length)return '<div class="note">Inga inställningar från Tibber just nu.</div>';
     out.push(`<button class="bb${ed?' on':''}" data-a="edit">${ed?'Klar':'Ändra'}</button>`);return out.join('')}
   function bilBuild(){const g=$('bgrid');if(!g||bBuilt)return;bBuilt=true;
